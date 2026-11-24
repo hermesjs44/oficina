@@ -24,7 +24,7 @@
         <div class="max-w-full px-6 py-2 flex justify-between items-center relative flex-wrap gap-2">
             <!-- Título del Módulo y Estado de Conexión -->
             <div class="flex items-center space-x-3">
-                <i class="fa-solid fa-user-shield text-xl text-sky-200"></i>
+                <i class="fa-solid fa-user-shield text-xl text-sky-400"></i>
                 <h2 class="text-base font-bold text-white uppercase tracking-wider">Módulo: Inspectores y Control de Servicio</h2>
 
                 <!-- Estado de Conexión Firebase -->
@@ -511,6 +511,7 @@
                                 <tr class="bg-sky-700 text-white uppercase text-[10px] tracking-wider">
                                     <th class="p-1.5 border border-slate-300 w-16 text-center">Legajo</th>
                                     <th class="p-1.5 border border-slate-300">Apellido y Nombre</th>
+                                    <th class="p-1.5 border border-slate-300 text-center w-24">Tipo de Contratación</th>
                                     <th class="p-1.5 border border-slate-300 text-center w-24">Ingreso</th>
                                     <th class="p-1.5 border border-slate-300 text-center w-24">Egreso</th>
                                     <th class="p-1.5 border border-slate-300 text-center w-32">Estado / Novedad</th>
@@ -1061,7 +1062,7 @@
             personalSabado = [];
 
             const tbody = document.getElementById('tablaSabadoPersonal');
-            tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Consultando asignaciones obligatorias...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">Consultando asignaciones obligatorias...</td></tr>`;
 
             try {
                 const docSnap = await window.getDoc(window.doc(window.db, "planillas_sabados", fechaVal));
@@ -1105,6 +1106,7 @@
                             personalSabado.push({
                                 legajo: ins.legajo,
                                 nombre: ins.nombre,
+                                tipoContratacion: ins.estadoRevista || '',
                                 ingreso: ingTeorico,
                                 egreso: egrTeorico,
                                 estado: 'Presente',
@@ -1138,6 +1140,7 @@
                 personalSabado.push({
                     legajo: ins.legajo,
                     nombre: ins.nombre,
+                    tipoContratacion: ins.estadoRevista || '',
                     ingreso: '08:00',
                     egreso: '12:00',
                     estado: 'Presente',
@@ -1154,7 +1157,7 @@
             tbody.innerHTML = '';
 
             if (personalSabado.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No hay inspectores obligatorios asignados para este sábado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">No hay inspectores obligatorios asignados para este sábado.</td></tr>`;
                 return;
             }
 
@@ -1168,11 +1171,14 @@
                 });
 
                 const esAusente = p.estado === 'Ausente' || p.estado === 'Franco';
+                const inspectorNomina = inspectoresNomina.find(ins => String(ins.legajo) === String(p.legajo));
+                const tipoContratacion = p.tipoContratacion || (inspectorNomina && inspectorNomina.estadoRevista) || '';
 
                 tbody.innerHTML += `
                     <tr class="${esAusente ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50'}">
                         <td class="p-1.5 border border-slate-300 font-bold text-sky-800 text-center">${p.legajo}</td>
                         <td class="p-1.5 border border-slate-300 font-bold">${p.nombre}</td>
+                        <td class="p-1.5 border border-slate-300 text-center font-semibold">${tipoContratacion}</td>
                         <td class="p-1.5 border border-slate-300 text-center">
                             <input type="time" value="${p.ingreso || '08:00'}" onchange="actualizarDatoPersonal(${idx}, 'ingreso', this.value)" class="px-1 py-0.5 border border-slate-300 rounded text-xs text-center font-bold w-20">
                         </td>
