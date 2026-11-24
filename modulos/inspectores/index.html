@@ -14,6 +14,16 @@
             #printableArea, #printableArea * { visibility: visible; }
             #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
             .no-print { display: none !important; }
+
+            /* Encabezado de la tabla: fondo oscuro y texto blanco al imprimir */
+            #printableArea table thead,
+            #printableArea table thead tr,
+            #printableArea table thead th {
+                background-color: #1e293b !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
 </head>
@@ -24,7 +34,7 @@
         <div class="max-w-full px-6 py-2 flex justify-between items-center relative flex-wrap gap-2">
             <!-- Título del Módulo y Estado de Conexión -->
             <div class="flex items-center space-x-3">
-                <i class="fa-solid fa-user-shield text-xl text-sky-400"></i>
+                <i class="fa-solid fa-user-shield text-xl text-sky-200"></i>
                 <h2 class="text-base font-bold text-white uppercase tracking-wider">Módulo: Inspectores y Control de Servicio</h2>
 
                 <!-- Estado de Conexión Firebase -->
