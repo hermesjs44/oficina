@@ -49,13 +49,19 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 0mm 8mm 5mm 8mm;
+                margin: 5mm 7mm 5mm 7mm;
             }
-            body { 
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body { 
                 background: white !important; 
                 color: black !important;
-                font-size: 9.5px !important;
-                line-height: 1.2 !important;
+                font-size: 11.5px !important;
+                line-height: 1.25 !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             .no-print { display: none !important; }
             .print-only { display: block !important; }
@@ -63,6 +69,14 @@
             [contenteditable="true"] {
                 outline: none !important;
                 background-color: transparent !important;
+            }
+
+            /* Ocultar interfaz de fondo del modal para que imprima limpio */
+            #detail-modal {
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+                display: block !important;
             }
 
             .modal-container { 
@@ -77,8 +91,65 @@
                 margin: 0 !important;
             }
 
+            /* Títulos destacados con fondo negro y letras blancas en impresión */
+            .print-section-title {
+                background-color: #000000 !important;
+                color: #ffffff !important;
+                font-size: 11px !important;
+                padding: 3.5px 7px !important;
+                border-radius: 3px !important;
+                border-bottom: none !important;
+                margin-bottom: 5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.04em !important;
+            }
+
+            /* Escalado de textos de datos para mejor visibilidad en impresión */
+            .print-label {
+                font-size: 10px !important;
+                color: #334155 !important;
+            }
+            .print-value {
+                font-size: 12px !important;
+            }
+            .print-value-lg {
+                font-size: 13px !important;
+            }
+
+            /* Encabezado con imagen edj.jpg abarcando todo el ancho de la hoja */
+            #print-header-container {
+                display: block !important;
+                width: 100% !important;
+                margin-top: 0 !important;
+                margin-bottom: 2.5mm !important;
+                padding-bottom: 1.5mm !important;
+            }
+
+            #print-header-container img {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                display: block !important;
+            }
+
+            /* Imagen fdj.jpg abarcando todo el ancho de la hoja */
+            .print-full-width-img {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                display: block !important;
+            }
+
+            /* Amplio espacio entre fdj.jpg y la línea de firma */
+            .print-signatures-grid {
+                margin-top: 24mm !important;
+                padding-top: 0 !important;
+            }
+
             .print-page-1 {
-                margin-top: 50mm !important;
+                margin-top: 0 !important;
                 padding-top: 0 !important;
             }
 
@@ -90,26 +161,34 @@
             .print-page-familiares {
                 margin-top: 0mm !important;
                 padding-top: 0mm !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
 
             #modal-body {
                 padding: 0 !important;
+                font-size: 11.5px !important;
             }
 
+            /* Espaciado equilibrado en A4 */
+            .modal-container .space-y-3 > :not([hidden]) ~ :not([hidden]),
             .modal-container .space-y-4 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 0.25rem !important;
+                margin-top: 2.5mm !important;
             }
 
             .modal-container .space-y-6 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 0.35rem !important;
+                margin-top: 3mm !important;
             }
 
-            .modal-container .p-3, .modal-container .p-4, .modal-container .p-6 {
-                padding: 0.3rem 0.5rem !important;
+            .modal-container .p-2,
+            .modal-container .p-3, 
+            .modal-container .p-4, 
+            .modal-container .p-6 {
+                padding: 2mm 3mm !important;
             }
 
             .modal-container .p-2.5 {
-                padding: 0.2rem 0.35rem !important;
+                padding: 2mm 2.5mm !important;
             }
 
             .print-page-break {
@@ -119,12 +198,14 @@
                 padding-top: 0mm !important;
             }
 
+            /* En modo Declaración Jurada se ocultan solo las fotos digitalizadas adjuntas, conservando hoja 1 y hoja 2 (familiares + firmas) */
             body.print-mode-dj .print-photos-container {
                 display: none !important;
             }
 
             body.print-mode-dj .modal-container {
                 page-break-after: avoid !important;
+                break-after: avoid !important;
             }
         }
     </style>
@@ -157,7 +238,7 @@
     </header>
 
     <!-- Contenido Principal -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full no-print">
         
         <a href="../../index.html" class="bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center transition-colors shadow-sm w-full mb-4">
             <i class="fa-solid fa-arrow-left mr-2"></i> Volver al Panel Central
@@ -445,7 +526,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="printDJ()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm font-medium">
-                        <i class="fa-solid fa-file-signature"></i> Imprimir Dec. Jurada (1 Hoja)
+                        <i class="fa-solid fa-file-signature"></i> Imprimir Dec. Jurada
                     </button>
                     <button onclick="printFullExpediente()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm font-medium">
                         <i class="fa-solid fa-folder-open"></i> Imprimir Expediente Completo
@@ -456,10 +537,12 @@
                 </div>
             </div>
 
-            <div id="print-header-container" class="hidden relative w-full mb-2 border-b-2 border-slate-800 pb-1">
-                <img src="Edj.jpg" alt="Membrete Declaración Jurada" class="w-full object-contain">
-                <div class="absolute top-[40%] right-[3%] w-[28%] text-center">
-                    <span id="print-expediente-num" contenteditable="true" class="text-2xl font-black font-mono text-slate-900 tracking-tight"></span>
+            <!-- Encabezado de Impresión con edj.jpg a ancho completo -->
+            <div id="print-header-container" class="hidden print-only relative w-full mb-2 border-b-2 border-slate-800 pb-1">
+                <img src="edj.jpg" alt="Membrete Declaración Jurada" class="w-full block">
+                <div class="mt-1 flex justify-end items-center gap-2 pr-1">
+                    <span class="text-xs font-bold uppercase text-slate-800">Expediente N°:</span>
+                    <span id="print-expediente-num" contenteditable="true" class="text-base font-black font-mono text-slate-900 tracking-tight border border-slate-600 px-2.5 py-0.5 rounded bg-slate-50"></span>
                 </div>
             </div>
 
@@ -1099,21 +1182,21 @@
                 : (record.familiarNombre ? [{ nombre: record.familiarNombre, dni: record.familiarDni, relacion: record.familiarRelacion, fotoDocumento: record.fotoFamiliar }] : []);
 
             const vehiculosCardsHtml = vehiculosList.map((v, i) => `
-                <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200 flex justify-between items-center mb-0.5">
+                <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200 flex justify-between items-center mb-1">
                     <div>
-                        <span class="text-[8.5px] text-slate-400 font-bold block uppercase">Vehículo #${i + 1}</span>
-                        <span contenteditable="true" class="inline-block px-1.5 py-0.5 bg-slate-800 text-amber-400 font-mono font-bold text-xs rounded">${escapeHtml(v.patente)}</span>
-                        ${v.detalles ? `<span contenteditable="true" class="text-[11px] text-slate-600 ml-1.5 font-medium">${escapeHtml(v.detalles)}</span>` : ''}
+                        <span class="text-[9.5px] text-slate-500 font-bold block uppercase print-label">Vehículo #${i + 1}</span>
+                        <span contenteditable="true" class="inline-block px-2 py-0.5 bg-slate-800 text-amber-400 font-mono font-bold text-sm rounded print-value-lg">${escapeHtml(v.patente)}</span>
+                        ${v.detalles ? `<span contenteditable="true" class="text-xs text-slate-800 ml-2 font-semibold print-value">${escapeHtml(v.detalles)}</span>` : ''}
                     </div>
                 </div>
             `).join('');
 
             const familiaresCardsHtml = familiaresList.length > 0 ? familiaresList.map((f, i) => `
-                <div class="text-[11px] ${i > 0 ? 'border-t border-slate-200 pt-1 mt-1' : ''}">
+                <div class="text-xs ${i > 0 ? 'border-t border-slate-200 pt-1 mt-1' : ''}">
                     <div><strong>Nombre:</strong> <span contenteditable="true">${escapeHtml(f.nombre || 'N/A')}</span> | <strong>DNI:</strong> <span contenteditable="true">${escapeHtml(f.dni || 'N/A')}</span></div>
                     <div><strong>Parentesco:</strong> <span contenteditable="true">${escapeHtml(f.relacion || 'N/A')}</span></div>
                 </div>
-            `).join('') : `<p class="text-slate-400 italic text-[11px]">No registrado familiar autorizado</p>`;
+            `).join('') : `<p class="text-slate-400 italic text-xs">No registrado familiar autorizado</p>`;
 
             const allPhotos = [];
             if (record.fotoFrente) allPhotos.push({ title: "Fotografía: Frente del Domicilio / Garaje", src: record.fotoFrente });
@@ -1133,12 +1216,12 @@
                 <div class="print-page-break print-only py-8">
                     <div class="w-full text-center border-b border-slate-300 pb-3 mb-6">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Documentación Adjunta - EXP N° <span contenteditable="true">${escapeHtml(record.expediente)}</span></p>
-                        <h3 contenteditable="true" class="text-lg font-bold text-slate-800">${escapeHtml(photo.title)}</h3>
+                        <h3 contenteditable="true" class="text-lg font-bold text-slate-800 print-section-title">${escapeHtml(photo.title)}</h3>
                     </div>
                     <div class="flex-grow flex items-center justify-center max-h-[75vh] w-full">
                         <img src="${photo.src}" alt="${escapeHtml(photo.title)}" class="max-w-full max-h-[70vh] object-contain border border-slate-200 rounded shadow-sm">
                     </div>
-                    <div class="w-full text-center text-[10px] text-slate-400 border-t border-slate-200 pt-3 mt-6">
+                    <div class="w-full text-center text-xs text-slate-500 border-t border-slate-200 pt-3 mt-6">
                         Titular de Franquicia: <span contenteditable="true">${escapeHtml(record.nombreCompleto)}</span> | DNI: <span contenteditable="true">${escapeHtml(record.dni)}</span> | Fecha Impresión: ${new Date().toLocaleDateString('es-AR')}
                     </div>
                 </div>
@@ -1159,51 +1242,70 @@
                 </a>
             ` : '';
 
+            /* Bloque reutilizable de Declaración Jurada (fdj.jpg a ancho completo) y Firmas con espacio ampliado */
+            const signatureBlockHtml = `
+                <div class="hidden print-only pt-2 border-t border-slate-400 mt-2">
+                    <div class="w-full">
+                        <img src="fdj.jpg" alt="Texto Declaración Jurada" class="w-full print-full-width-img">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-12 text-center print-signatures-grid">
+                        <div class="border-t-2 border-slate-900 pt-1.5">
+                            <p contenteditable="true" class="font-bold text-sm text-slate-900">${escapeHtml(record.nombreCompleto)}</p>
+                            <p class="text-xs font-medium text-slate-700">Firma del Titular de Franquicia</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">DNI: <span contenteditable="true">${escapeHtml(record.dni)}</span></p>
+                        </div>
+                        <div class="border-t-2 border-slate-900 pt-1.5">
+                            <p class="font-bold text-sm text-slate-900">Sello y Firma de Autoridad</p>
+                            <p class="text-xs font-medium text-slate-700">Depto Estacionamiento Medido</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Horacio Cardozo</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            /* Segunda hoja con Familiares Autorizados + Declaración y Firmas */
             const familiaresPrintPageHtml = familiaresList.length > 0 ? `
                 <div class="print-page-familiares print-only pt-0">
-                    <div class="space-y-4 bg-white p-4 rounded-xl border border-slate-300 shadow-2xs">
-                        <h3 class="font-bold text-brand-900 border-b-2 border-brand-800 pb-1 uppercase tracking-wider text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-users text-brand-600"></i> 3. Familiares Autorizados / Convivientes (Página 2)
+                    <div class="w-full mb-2 border-b-2 border-slate-800 pb-1">
+                        <img src="edj.jpg" alt="Membrete Declaración Jurada" class="w-full print-full-width-img">
+                        <div class="mt-1 flex justify-between items-center px-1">
+                            <span class="text-xs font-bold uppercase text-slate-800">Anexo Familiares Autorizados / Convivientes</span>
+                            <span class="text-sm font-black font-mono text-slate-900 border border-slate-600 px-2.5 py-0.5 rounded bg-slate-50">EXP N°: ${escapeHtml(record.expediente || 'S/N')}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 bg-white p-3 rounded-xl border border-slate-300 shadow-2xs">
+                        <h3 class="font-bold text-brand-900 border-b-2 border-brand-800 pb-1 uppercase tracking-wider text-xs flex items-center gap-2 print-section-title">
+                            <i class="fa-solid fa-users no-print"></i> 3. Familiares Autorizados / Convivientes (Hoja 2)
                         </h3>
-                        <p class="text-[9px] text-slate-500">
-                            Titular de Franquicia: <strong contenteditable="true">${escapeHtml(record.nombreCompleto)}</strong> | DNI: <strong contenteditable="true">${escapeHtml(record.dni)}</strong> | Domicilio: <strong contenteditable="true">${escapeHtml(record.domicilio)}</strong>
+                        <p class="text-xs text-slate-800 border-b border-slate-200 pb-1.5">
+                            Titular de Franquicia: <strong contenteditable="true" class="print-value">${escapeHtml(record.nombreCompleto)}</strong> | DNI: <strong contenteditable="true" class="print-value">${escapeHtml(record.dni)}</strong> | Domicilio: <strong contenteditable="true" class="print-value">${escapeHtml(record.domicilio)}</strong>
                         </p>
-                        <div class="space-y-3 pt-2">
+                        <div class="space-y-2.5 pt-1">
                             ${familiaresList.map((f, i) => `
-                                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                                    <div class="text-xs font-bold text-brand-800 uppercase tracking-wide">Familiar Autorizado #${i + 1}</div>
+                                <div class="p-3 bg-slate-50 rounded-lg border border-slate-300 space-y-1">
+                                    <div class="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-200 pb-0.5">Familiar Autorizado #${i + 1}</div>
                                     <div class="grid grid-cols-3 gap-2 text-xs">
-                                        <div><span class="text-slate-500 block">Apellido y Nombre:</span> <strong contenteditable="true">${escapeHtml(f.nombre || 'N/A')}</strong></div>
-                                        <div><span class="text-slate-500 block">DNI:</span> <strong contenteditable="true">${escapeHtml(f.dni || 'N/A')}</strong></div>
-                                        <div><span class="text-slate-500 block">Parentesco / Relación:</span> <strong contenteditable="true">${escapeHtml(f.relacion || 'N/A')}</strong></div>
+                                        <div><span class="text-slate-600 block print-label">Apellido y Nombre:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(f.nombre || 'N/A')}</strong></div>
+                                        <div><span class="text-slate-600 block print-label">DNI:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(f.dni || 'N/A')}</strong></div>
+                                        <div><span class="text-slate-600 block print-label">Parentesco / Relación:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(f.relacion || 'N/A')}</strong></div>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
 
-                    <div class="pt-6 border-t border-slate-300 mt-6">
-                        <div class="grid grid-cols-2 gap-8 text-center pt-8">
-                            <div class="border-t border-slate-800 pt-1">
-                                <p contenteditable="true" class="font-bold text-xs text-slate-900">${escapeHtml(record.nombreCompleto)}</p>
-                                <p class="text-[9.5px] text-slate-500">Firma del Titular de Franquicia</p>
-                            </div>
-                            <div class="border-t border-slate-800 pt-1">
-                                <p class="font-bold text-xs text-slate-900">Sello y Firma de Autoridad</p>
-                                <p class="text-[9.5px] text-slate-500">Depto. Estacionamiento Medido</p>
-                            </div>
-                        </div>
-                    </div>
+                    ${signatureBlockHtml}
                 </div>
             ` : '';
 
-            // Lógica para determinar el estilo dinámico de Observaciones (Bold y Rojo si hay texto)
             const obsText = record.observaciones ? record.observaciones.trim() : '';
-            const obsStyleClass = obsText !== '' ? 'font-bold text-rose-600' : 'text-slate-700 italic';
+            const obsStyleClass = obsText !== '' ? 'font-bold text-rose-600 print-value' : 'text-slate-700 italic print-value';
             const obsDisplayVal = obsText !== '' ? escapeHtml(obsText) : 'Sin observaciones registradas';
 
             modalBody.innerHTML = `
-                <!-- RESUMEN DECLARACIÓN JURADA (PÁGINA 1) -->
+                <!-- RESUMEN DECLARACIÓN JURADA (HOJA 1) -->
                 <div class="print-page-1 space-y-3">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 gap-2 no-print">
                         <div>
@@ -1215,53 +1317,52 @@
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                        <div class="space-y-1 border p-2 rounded-xl bg-white shadow-2xs">
-                            <h4 class="font-bold text-brand-800 border-b pb-0.5 uppercase tracking-wider flex items-center gap-2 text-[10px]">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                        <div class="space-y-1.5 border border-slate-300 p-2.5 rounded-xl bg-white shadow-2xs">
+                            <h4 class="font-bold text-brand-800 border-b pb-0.5 uppercase tracking-wider flex items-center gap-2 text-xs print-section-title">
                                 <i class="fa-solid fa-user text-brand-600 no-print"></i> 1. Titular de Franquicia
                             </h4>
-                            <div><span class="text-slate-500 block">Apellido y Nombre:</span> <strong contenteditable="true" class="text-slate-900 text-xs">${escapeHtml(record.nombreCompleto)}</strong></div>
+                            <div><span class="text-slate-500 block print-label">Apellido y Nombre:</span> <strong contenteditable="true" class="text-slate-900 text-sm print-value-lg">${escapeHtml(record.nombreCompleto)}</strong></div>
                             <div class="grid grid-cols-2 gap-1.5">
-                                <div><span class="text-slate-500 block">DNI / Cédula:</span> <strong contenteditable="true">${escapeHtml(record.dni)}</strong></div>
-                                <div><span class="text-slate-500 block">Teléfono:</span> <strong contenteditable="true">${escapeHtml(record.telefono)}</strong> ${modalWhatsappBtn}</div>
+                                <div><span class="text-slate-500 block print-label">DNI / Cédula:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.dni)}</strong></div>
+                                <div><span class="text-slate-500 block print-label">Teléfono:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.telefono)}</strong> ${modalWhatsappBtn}</div>
                             </div>
-                            <div><span class="text-slate-500 block">Domicilio del Garaje:</span> <strong contenteditable="true">${escapeHtml(record.domicilio)}</strong></div>
-                            <div><span class="text-slate-500 block">Calidad Habitante:</span> <span contenteditable="true" class="font-semibold px-2 py-0.5 rounded ${record.calidadHabitante === 'Propietario' ? 'bg-indigo-50 text-indigo-700' : 'bg-sky-50 text-sky-700'}">${escapeHtml(record.calidadHabitante)}</span></div>
+                            <div><span class="text-slate-500 block print-label">Domicilio del Garaje:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.domicilio)}</strong></div>
+                            <div><span class="text-slate-500 block print-label">Calidad Habitante:</span> <span contenteditable="true" class="font-bold px-2 py-0.5 rounded print-value ${record.calidadHabitante === 'Propietario' ? 'bg-indigo-50 text-indigo-700' : 'bg-sky-50 text-sky-700'}">${escapeHtml(record.calidadHabitante)}</span></div>
                             
-                            <!-- Campo OBSERV. incorporado en la sección 1 con estilo condicional bold y rojo si hay texto -->
-                            <div class="border-t pt-1 mt-1">
-                                <span class="text-slate-500 block text-[10px] uppercase font-semibold">OBSERV. (Observaciones):</span>
+                            <div class="border-t border-slate-200 pt-1 mt-1">
+                                <span class="text-slate-500 block text-[10px] uppercase font-semibold print-label">OBSERV. (Observaciones):</span>
                                 <span contenteditable="true" class="${obsStyleClass}">${obsDisplayVal}</span>
                             </div>
                         </div>
 
-                        <div class="space-y-1 border p-2 rounded-xl bg-white shadow-2xs">
-                            <h4 class="font-bold text-brand-800 border-b pb-0.5 uppercase tracking-wider flex items-center gap-2 text-[10px]">
+                        <div class="space-y-1.5 border border-slate-300 p-2.5 rounded-xl bg-white shadow-2xs">
+                            <h4 class="font-bold text-brand-800 border-b pb-0.5 uppercase tracking-wider flex items-center gap-2 text-xs print-section-title">
                                 <i class="fa-solid fa-car text-brand-600 no-print"></i> 2. Vehículos Autorizados
                             </h4>
                             <div>
-                                <span class="text-slate-500 block mb-0.5">Vehículos Registrados:</span>
+                                <span class="text-slate-500 block mb-0.5 print-label">Vehículos Registrados:</span>
                                 ${vehiculosCardsHtml}
                             </div>
-                            <div class="grid grid-cols-2 gap-1 border-t pt-1">
-                                <div><span class="text-slate-500 block">Dec. Jurada:</span> <strong contenteditable="true">${escapeHtml(record.declaracionJurada)}</strong></div>
-                                <div><span class="text-slate-500 block">Inicio Trámite:</span> <strong contenteditable="true">${formatDate(record.fechaInicio)}</strong></div>
-                                <div><span class="text-slate-500 block">Habilitación:</span> <strong contenteditable="true">${record.fechaHabilitacion ? formatDate(record.fechaHabilitacion) : 'Pendiente'}</strong></div>
-                                <div><span class="text-slate-500 block">Control / Vencimiento:</span> <strong contenteditable="true" class="text-brand-700">${formatDate(record.fechaControl)}</strong></div>
+                            <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-1.5">
+                                <div><span class="text-slate-500 block print-label">Dec. Jurada:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.declaracionJurada)}</strong></div>
+                                <div><span class="text-slate-500 block print-label">Inicio Trámite:</span> <strong contenteditable="true" class="text-slate-900 print-value">${formatDate(record.fechaInicio)}</strong></div>
+                                <div><span class="text-slate-500 block print-label">Habilitación:</span> <strong contenteditable="true" class="text-slate-900 print-value">${record.fechaHabilitacion ? formatDate(record.fechaHabilitacion) : 'Pendiente'}</strong></div>
+                                <div><span class="text-slate-500 block print-label">Control / Vencimiento:</span> <strong contenteditable="true" class="text-brand-700 print-value">${formatDate(record.fechaControl)}</strong></div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                        <div class="space-y-0.5 bg-slate-50 p-2 rounded-lg border border-slate-200">
-                            <h4 class="font-bold text-slate-700 text-[9.5px] uppercase tracking-wider">Documentación Adjunta</h4>
-                            <div class="flex justify-between">
-                                <span>Escritura / Contrato:</span>
-                                <strong contenteditable="true" class="${record.escrituraPresentada === 'Sí' ? 'text-emerald-700' : 'text-slate-400'}">${record.escrituraPresentada}</strong>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                        <div class="space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-300">
+                            <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider print-section-title">Documentación Adjunta</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="print-value">Escritura / Contrato:</span>
+                                <strong contenteditable="true" class="print-value ${record.escrituraPresentada === 'Sí' ? 'text-emerald-700' : 'text-slate-500'}">${record.escrituraPresentada}</strong>
                             </div>
-                            <div class="flex justify-between">
-                                <span>Impuesto/Servicio a su nombre:</span>
-                                <strong contenteditable="true" class="${record.impuestoPresentado === 'Sí' ? 'text-emerald-700' : 'text-slate-400'}">${record.impuestoPresentado}</strong>
+                            <div class="flex justify-between items-center">
+                                <span class="print-value">Impuesto/Servicio a su nombre:</span>
+                                <strong contenteditable="true" class="print-value ${record.impuestoPresentado === 'Sí' ? 'text-emerald-700' : 'text-slate-500'}">${record.impuestoPresentado}</strong>
                             </div>
                         </div>
 
@@ -1271,24 +1372,7 @@
                         </div>
                     </div>
 
-                    <div class="hidden print-only pt-1.5 border-t border-slate-300 mt-1.5">
-                        <p contenteditable="true" class="text-[8px] text-slate-600 text-justify leading-snug mb-5">
-                            Declaro bajo juramento que los datos e información consignados en el presente formulario son verídicos y corresponden con la documentación presentada. Entiendo que cualquier falsedad u omisión dará lugar a la cancelación automática de la habilitación concedida para el Libre Estacionamiento de Garaje Privado.
-                        </p>
-                        
-                        <div class="grid grid-cols-2 gap-8 text-center pt-5">
-                            <div class="border-t border-slate-800 pt-1">
-                                <p contenteditable="true" class="font-bold text-xs text-slate-900">${escapeHtml(record.nombreCompleto)}</p>
-                                <p class="text-[9.5px] text-slate-500">Firma del Titular de Franquicia</p>
-                                <p class="text-[8.5px] text-slate-400 mt-0.5">DNI: <span contenteditable="true">${escapeHtml(record.dni)}</span></p>
-                            </div>
-                            <div class="border-t border-slate-800 pt-1">
-                                <p class="font-bold text-xs text-slate-900">Sello y Firma de Autoridad</p>
-                                <p class="text-[9.5px] text-slate-500">Depto Estacionamiento Medido</p>
-                                <p class="text-[8.5px] text-slate-400 mt-0.5">Horacio Cardozo</p>
-                            </div>
-                        </div>
-                    </div>
+                    ${signatureBlockHtml}
                 </div>
 
                 ${familiaresList.length > 0 ? '<div class="print-after-signatures-break print-only"></div>' : ''}
