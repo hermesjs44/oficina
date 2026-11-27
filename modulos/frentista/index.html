@@ -266,13 +266,17 @@
         </a>
 
         <!-- Pestañas de Navegación -->
-        <div class="flex border-b border-slate-200 mb-6 no-print bg-white rounded-t-xl px-4 pt-2 shadow-sm">
-            <button id="tab-list-btn" onclick="switchTab('list')" class="tab-active py-3 px-6 text-sm flex items-center gap-2 transition">
+        <div class="flex flex-wrap border-b border-slate-200 mb-6 no-print bg-white rounded-t-xl px-4 pt-2 shadow-sm">
+            <button id="tab-list-btn" onclick="switchTab('list')" class="tab-active py-3 px-5 text-sm flex items-center gap-2 transition">
                 <i class="fa-solid fa-list-check"></i> Listado de Frentistas
                 <span id="badge-total-count" class="bg-brand-100 text-brand-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1">0</span>
             </button>
-            <button id="tab-form-btn" onclick="switchTab('form')" class="py-3 px-6 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition">
+            <button id="tab-form-btn" onclick="switchTab('form')" class="py-3 px-5 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition">
                 <i class="fa-solid fa-user-plus"></i> Registrar Nuevo Frentista
+            </button>
+            <button id="tab-obleas-btn" onclick="switchTab('obleas')" class="py-3 px-5 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition">
+                <i class="fa-solid fa-ticket"></i> Gestión de Oblea
+                <span id="badge-obleas-count" class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-bold ml-1">0</span>
             </button>
         </div>
 
@@ -351,7 +355,7 @@
                                 <th class="py-3.5 px-4">N° Expediente</th>
                                 <th class="py-3.5 px-4">Titular / DNI</th>
                                 <th class="py-3.5 px-4">Domicilio / Teléfono</th>
-                                <th class="py-3.5 px-4">Vehículos / Patentes</th>
+                                <th class="py-3.5 px-4">Vehículos Activos / Baja</th>
                                 <th class="py-3.5 px-4">Calidad</th>
                                 <th class="py-3.5 px-4">Fecha Control</th>
                                 <th class="py-3.5 px-4">Estado</th>
@@ -368,6 +372,102 @@
                     </div>
                     <h3 class="text-base font-semibold text-slate-700">No se encontraron frentistas</h3>
                     <p class="text-xs text-slate-500 mt-1">Intenta ajustando los filtros de búsqueda o agrega un nuevo registro.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA GESTIÓN DE OBLEA -->
+        <section id="view-obleas" class="hidden space-y-6">
+            <!-- Resumen de Obleas -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Para Solicitar</p>
+                    <p id="stat-oblea-para-solicitar" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Solicitadas</p>
+                    <p id="stat-oblea-solicitada" class="text-2xl font-bold text-sky-600 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Pend. de Entrega</p>
+                    <p id="stat-oblea-pendiente" class="text-2xl font-bold text-indigo-600 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Entregadas</p>
+                    <p id="stat-oblea-entregada" class="text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm col-span-2 md:col-span-1">
+                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Actualizadas</p>
+                    <p id="stat-oblea-actualizada" class="text-2xl font-bold text-teal-600 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Panel de Pedido de Obleas (Vehículos marcados para solicitar) -->
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-amber-200/80 pb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-amber-600"></i> Bandeja de Pedidos de Oblea Pendientes de Solicitud
+                        </h3>
+                        <p class="text-xs text-amber-800/80">Vehículos activos tildados para solicitar oblea. Puede generar el pedido masivo o individual.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportPedidosObleasCSV()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-file-export text-amber-600"></i> Exportar Lista Pedido (CSV)
+                        </button>
+                        <button onclick="procesarTodosLosPedidosOblea()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-paper-plane"></i> Marcar Todos como "Solicitada"
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pedidos-obleas-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                </div>
+            </div>
+
+            <!-- Filtros y Listado General de Gestión de Obleas -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-center">
+                <div class="relative w-full md:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="oblea-search-input" onkeyup="renderObleasTable()" placeholder="Buscar frentista, expediente o patente..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+
+                <div class="flex flex-wrap gap-2 w-full md:w-auto items-center">
+                    <select id="oblea-filter-estado" onchange="renderObleasTable()" class="bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Todos los estados de oblea</option>
+                        <option value="A Solicitar">Marcados para Solicitar</option>
+                        <option value="Sin Solicitar">Sin Solicitar</option>
+                        <option value="Solicitada">Solicitada</option>
+                        <option value="Pendiente de entrega">Pendiente de entrega</option>
+                        <option value="Entregada">Entregada</option>
+                        <option value="Actualizada">Actualizada</option>
+                    </select>
+                    <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer">
+                        <input type="checkbox" id="oblea-show-bajas" onchange="renderObleasTable()" class="rounded text-brand-600 focus:ring-brand-500">
+                        Mostrar vehículos dados de baja
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3.5 px-4">Expediente / Titular</th>
+                                <th class="py-3.5 px-4">Vehículo / Patente</th>
+                                <th class="py-3.5 px-4">Alta / Baja Vehículo</th>
+                                <th class="py-3.5 px-4 text-center">Solicitar Oblea</th>
+                                <th class="py-3.5 px-4">Estado de Oblea</th>
+                                <th class="py-3.5 px-4 text-right">Acción Rápida</th>
+                            </tr>
+                        </thead>
+                        <tbody id="obleas-table-body" class="divide-y divide-slate-100">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="obleas-empty-state" class="hidden p-10 text-center">
+                    <p class="text-sm font-semibold text-slate-600">No hay vehículos que coincidan con el filtro de obleas.</p>
                 </div>
             </div>
         </section>
@@ -517,7 +617,7 @@
                             <input type="date" id="fechaControl" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Baja (Si aplica)</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Baja General (Si aplica)</label>
                             <input type="date" id="fechaBaja" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                         </div>
                     </div>
@@ -542,7 +642,7 @@
                     <i class="fa-solid fa-id-card text-xl text-brand-500"></i>
                     <div>
                         <h3 class="text-base font-bold">Vista Previa e Impresión</h3>
-                        <p class="text-[11px] text-brand-200">Puede editar directamente el texto sobre la vista previa antes de imprimir.</p>
+                        <p class="text-[11px] text-brand-200">Solo se incluyen en la impresión los vehículos activos (sin fecha de baja).</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -668,6 +768,7 @@
                 window.frentistas = list;
                 window.renderTable();
                 window.updateStats();
+                window.renderObleasView();
                 updateFirebaseStatus('connected', `Conectado (${list.length} reg.)`);
             }, (error) => {
                 console.error("Error en la suscripción en tiempo real:", error);
@@ -701,6 +802,7 @@
 
             const formId = document.getElementById('form-id').value;
             let existingRecord = formId ? window.frentistas.find(f => f.id === formId) : null;
+            const todayStr = new Date().toISOString().split('T')[0];
 
             const vehicleRows = document.querySelectorAll('.vehiculo-item');
             const vehiculos = [];
@@ -709,12 +811,20 @@
                 const row = vehicleRows[i];
                 const patenteInput = row.querySelector('.v-patente');
                 const detallesInput = row.querySelector('.v-detalles');
+                const fechaAltaInput = row.querySelector('.v-fecha-alta');
+                const fechaBajaInput = row.querySelector('.v-fecha-baja');
+                const solicitarObleaInput = row.querySelector('.v-solicitar-oblea');
+                const estadoObleaInput = row.querySelector('.v-estado-oblea');
                 const fotoFileInput = row.querySelector('.v-foto');
 
                 if (!patenteInput || !patenteInput.value.trim()) continue;
 
                 const patenteVal = patenteInput.value.trim().toUpperCase();
                 const detallesVal = detallesInput ? detallesInput.value.trim() : '';
+                const fechaAltaVal = fechaAltaInput && fechaAltaInput.value ? fechaAltaInput.value : todayStr;
+                const fechaBajaVal = fechaBajaInput ? fechaBajaInput.value : '';
+                const solicitarObleaVal = solicitarObleaInput ? solicitarObleaInput.checked : false;
+                const estadoObleaVal = estadoObleaInput ? estadoObleaInput.value : 'Sin Solicitar';
                 const file = fotoFileInput && fotoFileInput.files.length > 0 ? fotoFileInput.files[0] : null;
 
                 let fotoBase64 = null;
@@ -727,6 +837,10 @@
                 vehiculos.push({
                     patente: patenteVal,
                     detalles: detallesVal,
+                    fechaAlta: fechaAltaVal,
+                    fechaBaja: fechaBajaVal,
+                    solicitarOblea: solicitarObleaVal,
+                    estadoOblea: estadoObleaVal,
                     fotoCedula: fotoBase64
                 });
             }
@@ -776,6 +890,7 @@
             updateFirebaseStatus('connecting', 'Guardando...');
 
             try {
+                const activeVeh = vehiculos.find(v => !v.fechaBaja) || vehiculos[0];
                 const recordData = {
                     expediente: document.getElementById('expediente').value.trim(),
                     nombreCompleto: document.getElementById('nombreCompleto').value.trim(),
@@ -794,7 +909,7 @@
                     familiarRelacion: familiares.length > 0 ? familiares[0].relacion : '',
 
                     vehiculos: vehiculos,
-                    patente: vehiculos[0].patente,
+                    patente: activeVeh ? activeVeh.patente : '',
 
                     declaracionJurada: document.getElementById('declaracionJurada').value,
 
@@ -827,6 +942,88 @@
             }
         };
 
+        window.updateVehicleObleaData = async function (recordId, vehicleIndex, updates) {
+            if (!currentUser) {
+                alert("Esperando conexión con Firebase...");
+                return;
+            }
+            const record = (window.frentistas || []).find(f => f.id === recordId);
+            if (!record) return;
+
+            const vehiculos = (record.vehiculos && record.vehiculos.length > 0)
+                ? JSON.parse(JSON.stringify(record.vehiculos))
+                : [{ patente: record.patente || '', detalles: '', fechaAlta: record.fechaInicio || '', fechaBaja: '' }];
+
+            if (!vehiculos[vehicleIndex]) return;
+
+            vehiculos[vehicleIndex] = {
+                ...vehiculos[vehicleIndex],
+                ...updates
+            };
+
+            try {
+                updateFirebaseStatus('connecting', 'Actualizando oblea...');
+                const docRef = doc(frentistasCollectionRef, recordId);
+                await setDoc(docRef, { vehiculos, updatedAt: Date.now() }, { merge: true });
+            } catch (error) {
+                console.error("Error al actualizar estado de oblea:", error);
+                alert("Error al actualizar oblea: " + error.message);
+            }
+        };
+
+        window.procesarTodosLosPedidosOblea = async function () {
+            if (!currentUser) return;
+            const pendingTargets = [];
+
+            (window.frentistas || []).forEach(record => {
+                const vehs = record.vehiculos && record.vehiculos.length > 0
+                    ? record.vehiculos
+                    : (record.patente ? [{ patente: record.patente }] : []);
+                vehs.forEach((v, idx) => {
+                    if (!v.fechaBaja && v.solicitarOblea) {
+                        pendingTargets.push({ recordId: record.id, idx });
+                    }
+                });
+            });
+
+            if (pendingTargets.length === 0) {
+                alert("No hay vehículos pendientes de solicitud tildados.");
+                return;
+            }
+
+            if (!confirm(`¿Confirma realizar el pedido de ${pendingTargets.length} oblea(s) y marcarlas como "Solicitada"?`)) {
+                return;
+            }
+
+            const byRecord = {};
+            pendingTargets.forEach(item => {
+                if (!byRecord[item.recordId]) byRecord[item.recordId] = [];
+                byRecord[item.recordId].push(item.idx);
+            });
+
+            try {
+                updateFirebaseStatus('connecting', 'Procesando pedidos...');
+                for (const recordId of Object.keys(byRecord)) {
+                    const record = window.frentistas.find(f => f.id === recordId);
+                    if (!record) continue;
+                    const vehiculos = JSON.parse(JSON.stringify(record.vehiculos || [{ patente: record.patente }]));
+                    byRecord[recordId].forEach(idx => {
+                        if (vehiculos[idx]) {
+                            vehiculos[idx].solicitarOblea = false;
+                            vehiculos[idx].estadoOblea = 'Solicitada';
+                            vehiculos[idx].fechaPedidoOblea = new Date().toISOString().split('T')[0];
+                        }
+                    });
+                    const docRef = doc(frentistasCollectionRef, recordId);
+                    await setDoc(docRef, { vehiculos, updatedAt: Date.now() }, { merge: true });
+                }
+                alert("¡Pedido de obleas registrado! Todas las obleas seleccionadas pasaron a estado 'Solicitada'.");
+            } catch (error) {
+                console.error("Error en pedido masivo:", error);
+                alert("Ocurrió un error al procesar el pedido: " + error.message);
+            }
+        };
+
         window.deleteRecord = async function (id) {
             if (!currentUser) return;
 
@@ -846,12 +1043,13 @@
         initAuthAndData();
     </script>
 
-    <!-- UI Helpers y Modificaciones de Vista Previa -->
+    <!-- UI Helpers, Gestión de Obleas y Vista Previa -->
     <script>
         window.onload = function () {
             document.getElementById('fechaInicio').value = new Date().toISOString().split('T')[0];
             window.renderTable();
             window.updateStats();
+            window.renderObleasView();
         };
 
         function getGoogleMapsUrl(address) {
@@ -883,15 +1081,24 @@
         function addVehicleField(vData = null) {
             const container = document.getElementById('vehiculos-container');
             const vehicleCount = container.querySelectorAll('.vehiculo-item').length;
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            const fechaAltaVal = vData && vData.fechaAlta ? vData.fechaAlta : todayStr;
+            const fechaBajaVal = vData && vData.fechaBaja ? vData.fechaBaja : '';
+            const solicitarChecked = vData && vData.solicitarOblea ? 'checked' : '';
+            const estadoObleaVal = vData && vData.estadoOblea ? vData.estadoOblea : 'Sin Solicitar';
 
             const div = document.createElement('div');
-            div.className = "vehiculo-item bg-slate-50 p-3.5 rounded-lg border border-slate-200 relative space-y-3";
+            div.className = `vehiculo-item p-3.5 rounded-lg border relative space-y-3 ${fechaBajaVal ? 'bg-rose-50/50 border-rose-200' : 'bg-slate-50 border-slate-200'}`;
 
             div.innerHTML = `
                 <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">
-                        <i class="fa-solid fa-car-side text-brand-500 mr-1"></i> Vehículo #${vehicleCount + 1}
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                            <i class="fa-solid fa-car-side text-brand-500 mr-1"></i> Vehículo #${vehicleCount + 1}
+                        </span>
+                        ${fechaBajaVal ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700 rounded-full border border-rose-300">DADO DE BAJA (No se imprime)</span>' : ''}
+                    </div>
                     <button type="button" onclick="this.closest('.vehiculo-item').remove()" class="text-xs text-rose-600 hover:text-rose-800 font-medium">
                         <i class="fa-solid fa-trash-can"></i> Quitar
                     </button>
@@ -908,6 +1115,30 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Cédula del Vehículo (Verde/Azul)</label>
                         <input type="file" accept="image/*" class="v-foto w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-slate-200 file:text-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Alta *</label>
+                        <input type="date" value="${fechaAltaVal}" required class="v-fecha-alta w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-rose-700 mb-1">Fecha de Baja (Oculta de impresión)</label>
+                        <input type="date" value="${fechaBajaVal}" class="v-fecha-baja w-full px-3 py-1.5 border border-rose-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Estado de Oblea</label>
+                        <select class="v-estado-oblea w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="Sin Solicitar" ${estadoObleaVal === 'Sin Solicitar' ? 'selected' : ''}>Sin Solicitar</option>
+                            <option value="Solicitada" ${estadoObleaVal === 'Solicitada' ? 'selected' : ''}>Solicitada</option>
+                            <option value="Pendiente de entrega" ${estadoObleaVal === 'Pendiente de entrega' ? 'selected' : ''}>Pendiente de entrega</option>
+                            <option value="Entregada" ${estadoObleaVal === 'Entregada' ? 'selected' : ''}>Entregada</option>
+                            <option value="Actualizada" ${estadoObleaVal === 'Actualizada' ? 'selected' : ''}>Actualizada</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3 pt-1">
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg cursor-pointer hover:bg-amber-100/70 transition">
+                            <input type="checkbox" ${solicitarChecked} class="v-solicitar-oblea w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                            <span><i class="fa-solid fa-ticket mr-1 text-amber-600"></i> Solicitar Oblea (Enviar a bandeja de pedidos en Gestión de Oblea)</span>
+                        </label>
                     </div>
                 </div>
             `;
@@ -957,29 +1188,43 @@
         function switchTab(tab) {
             const listTabBtn = document.getElementById('tab-list-btn');
             const formTabBtn = document.getElementById('tab-form-btn');
+            const obleasTabBtn = document.getElementById('tab-obleas-btn');
+
             const viewList = document.getElementById('view-list');
             const viewForm = document.getElementById('view-form');
+            const viewObleas = document.getElementById('view-obleas');
             const stats = document.getElementById('quick-stats');
 
+            const inactiveClass = "py-3 px-5 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition";
+            const activeClass = "tab-active py-3 px-5 text-sm flex items-center gap-2 transition";
+
+            listTabBtn.className = inactiveClass;
+            formTabBtn.className = inactiveClass;
+            obleasTabBtn.className = inactiveClass;
+
+            viewList.classList.add('hidden');
+            viewForm.classList.add('hidden');
+            viewObleas.classList.add('hidden');
+            stats.classList.add('hidden');
+
             if (tab === 'list') {
-                listTabBtn.className = "tab-active py-3 px-6 text-sm flex items-center gap-2 transition";
-                formTabBtn.className = "py-3 px-6 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition";
+                listTabBtn.className = activeClass;
                 viewList.classList.remove('hidden');
-                viewForm.classList.add('hidden');
                 stats.classList.remove('hidden');
                 resetForm();
-            } else {
-                formTabBtn.className = "tab-active py-3 px-6 text-sm flex items-center gap-2 transition";
-                listTabBtn.className = "py-3 px-6 text-sm text-slate-500 hover:text-brand-600 flex items-center gap-2 transition";
-                viewList.classList.add('hidden');
+            } else if (tab === 'form') {
+                formTabBtn.className = activeClass;
                 viewForm.classList.remove('hidden');
-                stats.classList.add('hidden');
                 if (document.querySelectorAll('.vehiculo-item').length === 0) {
                     addVehicleField();
                 }
                 if (document.querySelectorAll('.familiar-item').length === 0) {
                     addFamiliarField();
                 }
+            } else if (tab === 'obleas') {
+                obleasTabBtn.className = activeClass;
+                viewObleas.classList.remove('hidden');
+                renderObleasView();
             }
         }
 
@@ -1037,11 +1282,17 @@
                     ? record.vehiculos 
                     : [{ patente: record.patente || 'N/A' }];
 
-                const patentesHtml = listVehiculos.map(v => 
-                    `<span class="inline-block px-2 py-0.5 bg-slate-800 text-amber-400 font-mono font-bold text-xs rounded border border-slate-700 tracking-wider mr-1 mb-1">
+                const patentesHtml = listVehiculos.map(v => {
+                    const isBaja = v.fechaBaja && v.fechaBaja.trim() !== '';
+                    if (isBaja) {
+                        return `<span title="Dado de baja el ${formatDate(v.fechaBaja)}" class="inline-block px-2 py-0.5 bg-slate-200 text-slate-500 line-through font-mono font-bold text-xs rounded border border-slate-300 tracking-wider mr-1 mb-1">
+                            ${escapeHtml(v.patente)} (Baja)
+                        </span>`;
+                    }
+                    return `<span class="inline-block px-2 py-0.5 bg-slate-800 text-amber-400 font-mono font-bold text-xs rounded border border-slate-700 tracking-wider mr-1 mb-1">
                         ${escapeHtml(v.patente)}
-                    </span>`
-                ).join('');
+                    </span>`;
+                }).join('');
 
                 const cleanPhone = getCleanPhone(record.telefono);
                 const whatsappBtn = cleanPhone ? `
@@ -1154,6 +1405,234 @@
             document.getElementById('stat-tenants').textContent = tenants;
         }
 
+        /* =========================================================
+           MÓDULO GESTIÓN DE OBLEAS
+        ========================================================= */
+        function getObleaBadgeClass(estado) {
+            switch (estado) {
+                case 'Solicitada':
+                    return 'bg-sky-50 text-sky-700 border-sky-200';
+                case 'Pendiente de entrega':
+                    return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                case 'Entregada':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Actualizada':
+                    return 'bg-teal-50 text-teal-700 border-teal-200';
+                default:
+                    return 'bg-slate-100 text-slate-600 border-slate-200';
+            }
+        }
+
+        function renderObleasView() {
+            let countParaSolicitar = 0;
+            let countSolicitada = 0;
+            let countPendiente = 0;
+            let countEntregada = 0;
+            let countActualizada = 0;
+
+            const pedidosListEl = document.getElementById('pedidos-obleas-list');
+            if (pedidosListEl) pedidosListEl.innerHTML = '';
+
+            const pedidosCards = [];
+
+            (window.frentistas || []).forEach(record => {
+                const vehs = record.vehiculos && record.vehiculos.length > 0
+                    ? record.vehiculos
+                    : (record.patente ? [{ patente: record.patente, detalles: '', fechaAlta: record.fechaInicio || '', fechaBaja: '' }] : []);
+
+                vehs.forEach((v, idx) => {
+                    const isBaja = v.fechaBaja && v.fechaBaja.trim() !== '';
+                    if (isBaja) return;
+
+                    const estado = v.estadoOblea || 'Sin Solicitar';
+                    if (v.solicitarOblea) {
+                        countParaSolicitar++;
+                        pedidosCards.push(`
+                            <div class="bg-white p-3 rounded-lg border border-amber-300 shadow-2xs flex flex-col justify-between gap-2">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-mono font-bold text-slate-500">EXP: ${escapeHtml(record.expediente || 'S/N')}</span>
+                                        <p class="text-xs font-bold text-slate-800">${escapeHtml(record.nombreCompleto)}</p>
+                                        <p class="text-[11px] text-slate-500">${escapeHtml(record.domicilio)}</p>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-slate-900 text-amber-400 font-mono font-bold text-xs rounded tracking-wider">
+                                        ${escapeHtml(v.patente)}
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between border-t border-slate-100 pt-2">
+                                    <span class="text-[10px] text-slate-500">${v.detalles ? escapeHtml(v.detalles) : 'Vehículo registrado'}</span>
+                                    <button onclick="updateVehicleObleaData('${record.id}', ${idx}, { solicitarOblea: false, estadoOblea: 'Solicitada', fechaPedidoOblea: '${new Date().toISOString().split('T')[0]}' })" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded transition flex items-center gap-1">
+                                        <i class="fa-solid fa-paper-plane text-[9px]"></i> Pedir Oblea
+                                    </button>
+                                </div>
+                            </div>
+                        `);
+                    }
+
+                    if (estado === 'Solicitada') countSolicitada++;
+                    if (estado === 'Pendiente de entrega') countPendiente++;
+                    if (estado === 'Entregada') countEntregada++;
+                    if (estado === 'Actualizada') countActualizada++;
+                });
+            });
+
+            if (document.getElementById('stat-oblea-para-solicitar')) {
+                document.getElementById('stat-oblea-para-solicitar').textContent = countParaSolicitar;
+                document.getElementById('stat-oblea-solicitada').textContent = countSolicitada;
+                document.getElementById('stat-oblea-pendiente').textContent = countPendiente;
+                document.getElementById('stat-oblea-entregada').textContent = countEntregada;
+                document.getElementById('stat-oblea-actualizada').textContent = countActualizada;
+            }
+
+            const badgeObleas = document.getElementById('badge-obleas-count');
+            if (badgeObleas) badgeObleas.textContent = countParaSolicitar;
+
+            if (pedidosListEl) {
+                if (pedidosCards.length === 0) {
+                    pedidosListEl.innerHTML = `
+                        <div class="col-span-full text-center py-4 text-xs text-amber-800/70 italic">
+                            No hay obleas pendientes de pedido. Puede tildar "Solicitar Oblea" en el formulario de frentista o en la tabla inferior.
+                        </div>
+                    `;
+                } else {
+                    pedidosListEl.innerHTML = pedidosCards.join('');
+                }
+            }
+
+            renderObleasTable();
+        }
+
+        function renderObleasTable() {
+            const tbody = document.getElementById('obleas-table-body');
+            const emptyEl = document.getElementById('obleas-empty-state');
+            if (!tbody) return;
+
+            const query = (document.getElementById('oblea-search-input')?.value || '').toLowerCase().trim();
+            const filterEstado = document.getElementById('oblea-filter-estado')?.value || 'all';
+            const showBajas = document.getElementById('oblea-show-bajas')?.checked || false;
+
+            tbody.innerHTML = '';
+            let rowsCount = 0;
+
+            (window.frentistas || []).forEach(record => {
+                const vehs = record.vehiculos && record.vehiculos.length > 0
+                    ? record.vehiculos
+                    : (record.patente ? [{ patente: record.patente, detalles: '', fechaAlta: record.fechaInicio || '', fechaBaja: '' }] : []);
+
+                vehs.forEach((v, idx) => {
+                    const isBaja = v.fechaBaja && v.fechaBaja.trim() !== '';
+                    if (isBaja && !showBajas) return;
+
+                    const estadoOblea = v.estadoOblea || 'Sin Solicitar';
+                    const isSolicitar = Boolean(v.solicitarOblea);
+
+                    const matchesQuery =
+                        (record.nombreCompleto || '').toLowerCase().includes(query) ||
+                        (record.expediente || '').toLowerCase().includes(query) ||
+                        (record.dni || '').toLowerCase().includes(query) ||
+                        (v.patente || '').toLowerCase().includes(query) ||
+                        (v.detalles || '').toLowerCase().includes(query);
+
+                    if (!matchesQuery) return;
+
+                    if (filterEstado === 'A Solicitar' && !isSolicitar) return;
+                    if (filterEstado !== 'all' && filterEstado !== 'A Solicitar' && estadoOblea !== filterEstado) return;
+
+                    rowsCount++;
+                    const tr = document.createElement('tr');
+                    tr.className = `border-b border-slate-100 transition ${isBaja ? 'bg-slate-50/80 opacity-75' : 'hover:bg-slate-50'}`;
+
+                    tr.innerHTML = `
+                        <td class="py-3 px-4">
+                            <div class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(record.expediente || 'S/N')}</div>
+                            <div class="font-semibold text-slate-800 text-xs">${escapeHtml(record.nombreCompleto)}</div>
+                            <div class="text-[11px] text-slate-500">DNI: ${escapeHtml(record.dni)}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-block px-2.5 py-0.5 font-mono font-bold text-xs rounded tracking-wider ${isBaja ? 'bg-slate-200 text-slate-600 line-through' : 'bg-slate-800 text-amber-400'}">
+                                ${escapeHtml(v.patente)}
+                            </span>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(v.detalles || '')}</div>
+                        </td>
+                        <td class="py-3 px-4 text-xs">
+                            <div><span class="text-slate-400">Alta:</span> <strong class="text-slate-700">${v.fechaAlta ? formatDate(v.fechaAlta) : 'N/A'}</strong></div>
+                            ${isBaja ? `<div class="text-rose-600 font-semibold"><span>Baja:</span> ${formatDate(v.fechaBaja)}</div>` : '<span class="text-[10px] text-emerald-600 font-medium">Activo</span>'}
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200">
+                                <input type="checkbox" ${isSolicitar ? 'checked' : ''} ${isBaja ? 'disabled' : ''} onchange="updateVehicleObleaData('${record.id}', ${idx}, { solicitarOblea: this.checked })" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                                <span class="text-[11px] font-semibold text-amber-900">Solicitar</span>
+                            </label>
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="updateVehicleObleaData('${record.id}', ${idx}, { estadoOblea: this.value })" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border outline-none cursor-pointer ${getObleaBadgeClass(estadoOblea)}">
+                                <option value="Sin Solicitar" ${estadoOblea === 'Sin Solicitar' ? 'selected' : ''}>Sin Solicitar</option>
+                                <option value="Solicitada" ${estadoOblea === 'Solicitada' ? 'selected' : ''}>Solicitada</option>
+                                <option value="Pendiente de entrega" ${estadoOblea === 'Pendiente de entrega' ? 'selected' : ''}>Pendiente de entrega</option>
+                                <option value="Entregada" ${estadoOblea === 'Entregada' ? 'selected' : ''}>Entregada</option>
+                                <option value="Actualizada" ${estadoOblea === 'Actualizada' ? 'selected' : ''}>Actualizada</option>
+                            </select>
+                            ${v.fechaPedidoOblea ? `<div class="text-[10px] text-slate-400 mt-1">Pedida: ${formatDate(v.fechaPedidoOblea)}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1">
+                            ${isSolicitar && !isBaja ? `
+                                <button onclick="updateVehicleObleaData('${record.id}', ${idx}, { solicitarOblea: false, estadoOblea: 'Solicitada', fechaPedidoOblea: '${new Date().toISOString().split('T')[0]}' })" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+                                    <i class="fa-solid fa-paper-plane mr-1"></i> Pedir
+                                </button>
+                            ` : ''}
+                            <button onclick="editRecord('${record.id}')" title="Editar Frentista" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-slate-100 rounded-lg transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            if (emptyEl) {
+                if (rowsCount === 0) emptyEl.classList.remove('hidden');
+                else emptyEl.classList.add('hidden');
+            }
+        }
+
+        function exportPedidosObleasCSV() {
+            const rows = [];
+            (window.frentistas || []).forEach(record => {
+                const vehs = record.vehiculos && record.vehiculos.length > 0
+                    ? record.vehiculos
+                    : (record.patente ? [{ patente: record.patente, detalles: '' }] : []);
+                vehs.forEach(v => {
+                    if (!v.fechaBaja && v.solicitarOblea) {
+                        rows.push([
+                            `"${record.expediente || ''}"`,
+                            `"${record.nombreCompleto || ''}"`,
+                            `"${record.dni || ''}"`,
+                            `"${record.domicilio || ''}"`,
+                            `"${v.patente || ''}"`,
+                            `"${v.detalles || ''}"`,
+                            `"${v.fechaAlta || ''}"`
+                        ].join(","));
+                    }
+                });
+            });
+
+            if (rows.length === 0) {
+                alert("No hay vehículos tildados para solicitar oblea.");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Expediente,Titular,DNI,Domicilio,Patente,Vehiculo,Fecha Alta\n" + rows.join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `pedido_obleas_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         function editRecord(id) {
             const record = (window.frentistas || []).find(f => f.id === id);
             if (!record) return;
@@ -1191,7 +1670,7 @@
             container.innerHTML = '';
             const vehiculosList = record.vehiculos && record.vehiculos.length > 0 
                 ? record.vehiculos 
-                : [{ patente: record.patente || '', detalles: '', fotoCedula: record.fotoCedula || null }];
+                : [{ patente: record.patente || '', detalles: '', fechaAlta: record.fechaInicio || '', fechaBaja: '', fotoCedula: record.fotoCedula || null }];
 
             vehiculosList.forEach(v => addVehicleField(v));
 
@@ -1225,9 +1704,13 @@
 
             document.getElementById('print-expediente-num').textContent = record.expediente || 'S/N';
 
-            const vehiculosList = record.vehiculos && record.vehiculos.length > 0 
+            const allVehiculosList = record.vehiculos && record.vehiculos.length > 0 
                 ? record.vehiculos 
                 : [{ patente: record.patente || 'N/A', detalles: '', fotoCedula: record.fotoCedula || null }];
+
+            /* Filtrar los vehículos que NO tienen Fecha de Baja para la impresión y vista previa */
+            const activeVehiculosList = allVehiculosList.filter(v => !v.fechaBaja || v.fechaBaja.trim() === '');
+            const bajaVehiculosCount = allVehiculosList.length - activeVehiculosList.length;
 
             const familiaresList = record.familiares && record.familiares.length > 0 
                 ? record.familiares 
@@ -1235,18 +1718,24 @@
 
             const hasFamiliares = familiaresList.length > 0;
 
-            /* Tarjetas de vehículos con patentes destacadas en mayor tamaño, color y recuadro */
-            const vehiculosCardsHtml = vehiculosList.map((v, i) => `
+            /* Tarjetas de vehículos activos para impresión */
+            const vehiculosCardsHtml = activeVehiculosList.length > 0 ? activeVehiculosList.map((v, i) => `
                 <div class="bg-amber-50/70 p-2 rounded-lg border-2 border-slate-800 flex flex-wrap justify-between items-center gap-2 mb-1.5 print-patente-box">
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9.5px] text-slate-600 font-bold block uppercase print-label">Vehículo #${i + 1}</span>
+                        <span class="text-[9.5px] text-slate-600 font-bold block uppercase print-label">Vehículo #${i + 1} ${v.fechaAlta ? `(Alta: ${formatDate(v.fechaAlta)})` : ''}</span>
                         <div class="flex flex-wrap items-center gap-2">
                             <span contenteditable="true" class="inline-block px-3 py-1 bg-amber-400 text-slate-950 border-2 border-slate-950 font-mono font-black text-base tracking-widest rounded shadow-xs print-patente-badge">${escapeHtml(v.patente)}</span>
                             ${v.detalles ? `<span contenteditable="true" class="text-xs text-slate-900 font-bold print-value">${escapeHtml(v.detalles)}</span>` : ''}
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `).join('') : `<p class="text-rose-600 italic text-xs font-semibold">Sin vehículos activos (todos dados de baja)</p>`;
+
+            const bajaNoticeHtml = bajaVehiculosCount > 0 ? `
+                <p class="text-[10px] text-slate-500 italic mt-1 no-print">
+                    <i class="fa-solid fa-eye-slash text-rose-500 mr-1"></i> ${bajaVehiculosCount} vehículo(s) con fecha de baja omitido(s) de la impresión.
+                </p>
+            ` : '';
 
             const familiaresCardsHtml = hasFamiliares ? familiaresList.map((f, i) => `
                 <div class="text-xs ${i > 0 ? 'border-t border-slate-200 pt-1 mt-1' : ''}">
@@ -1258,7 +1747,8 @@
             const allPhotos = [];
             if (record.fotoFrente) allPhotos.push({ title: "Fotografía: Frente del Domicilio / Garaje", src: record.fotoFrente });
             
-            vehiculosList.forEach((v, i) => {
+            /* Solo imprimir cédulas de vehículos activos (sin fecha de baja) */
+            activeVehiculosList.forEach((v, i) => {
                 if (v.fotoCedula) allPhotos.push({ title: `Fotografía: Cédula Vehículo #${i + 1} - Patente: ${v.patente}`, src: v.fotoCedula });
             });
 
@@ -1284,7 +1774,7 @@
                 </div>
             `).join('');
 
-            const cedulasFotosHtml = vehiculosList.map((v, i) => 
+            const cedulasFotosHtml = activeVehiculosList.map((v, i) => 
                 renderImageThumb(`Cédula Vehículo #${i + 1} (${v.patente})`, v.fotoCedula)
             ).join('');
 
@@ -1398,8 +1888,9 @@
                                 <i class="fa-solid fa-car text-brand-600 no-print"></i> 2. Vehículos Autorizados
                             </h4>
                             <div>
-                                <span class="text-slate-500 block mb-1 print-label">Vehículos Registrados:</span>
+                                <span class="text-slate-500 block mb-1 print-label">Vehículos Registrados Activos:</span>
                                 ${vehiculosCardsHtml}
+                                ${bajaNoticeHtml}
                             </div>
                             <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-1.5">
                                 <div><span class="text-slate-500 block print-label">Dec. Jurada:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.declaracionJurada)}</strong></div>
@@ -1518,12 +2009,13 @@
             }
 
             let csvContent = "data:text/csv;charset=utf-8,";
-            csvContent += "Expediente,Apellido y Nombre,DNI,Telefono,Domicilio,Observaciones,Calidad,Patentes,Dec Jurada,Inicio Tramite,Habilitacion,Fecha Control,Fecha Baja\n";
+            csvContent += "Expediente,Apellido y Nombre,DNI,Telefono,Domicilio,Observaciones,Calidad,Patentes Activas,Patentes Baja,Estado Obleas,Dec Jurada,Inicio Tramite,Habilitacion,Fecha Control,Fecha Baja\n";
 
             data.forEach(r => {
-                const patentesStr = r.vehiculos && r.vehiculos.length > 0 
-                    ? r.vehiculos.map(v => v.patente).join(' | ') 
-                    : (r.patente || '');
+                const vehs = r.vehiculos && r.vehiculos.length > 0 ? r.vehiculos : [{ patente: r.patente || '' }];
+                const patentesActivas = vehs.filter(v => !v.fechaBaja).map(v => v.patente).join(' | ');
+                const patentesBaja = vehs.filter(v => v.fechaBaja).map(v => `${v.patente} (${v.fechaBaja})`).join(' | ');
+                const estadosOblea = vehs.filter(v => !v.fechaBaja).map(v => `${v.patente}: ${v.estadoOblea || 'Sin Solicitar'}`).join(' | ');
 
                 const row = [
                     `"${r.expediente || ''}"`,
@@ -1533,7 +2025,9 @@
                     `"${r.domicilio || ''}"`,
                     `"${r.observaciones || ''}"`,
                     `"${r.calidadHabitante || ''}"`,
-                    `"${patentesStr}"`,
+                    `"${patentesActivas}"`,
+                    `"${patentesBaja}"`,
+                    `"${estadosOblea}"`,
                     `"${r.declaracionJurada || ''}"`,
                     `"${r.fechaInicio || ''}"`,
                     `"${r.fechaHabilitacion || ''}"`,
