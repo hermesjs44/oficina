@@ -165,7 +165,7 @@
 
             /* Amplio espacio entre fdj.jpg y la línea de firma */
             .print-signatures-grid {
-                margin-top: 24mm !important;
+                margin-top: 20mm !important;
                 padding-top: 0 !important;
             }
 
@@ -1233,6 +1233,8 @@
                 ? record.familiares 
                 : (record.familiarNombre ? [{ nombre: record.familiarNombre, dni: record.familiarDni, relacion: record.familiarRelacion, fotoDocumento: record.fotoFamiliar }] : []);
 
+            const hasFamiliares = familiaresList.length > 0;
+
             /* Tarjetas de vehículos con patentes destacadas en mayor tamaño, color y recuadro */
             const vehiculosCardsHtml = vehiculosList.map((v, i) => `
                 <div class="bg-amber-50/70 p-2 rounded-lg border-2 border-slate-800 flex flex-wrap justify-between items-center gap-2 mb-1.5 print-patente-box">
@@ -1246,7 +1248,7 @@
                 </div>
             `).join('');
 
-            const familiaresCardsHtml = familiaresList.length > 0 ? familiaresList.map((f, i) => `
+            const familiaresCardsHtml = hasFamiliares ? familiaresList.map((f, i) => `
                 <div class="text-xs ${i > 0 ? 'border-t border-slate-200 pt-1 mt-1' : ''}">
                     <div><strong>Nombre:</strong> <span contenteditable="true">${escapeHtml(f.nombre || 'N/A')}</span> | <strong>DNI:</strong> <span contenteditable="true">${escapeHtml(f.dni || 'N/A')}</span></div>
                     <div><strong>Parentesco:</strong> <span contenteditable="true">${escapeHtml(f.relacion || 'N/A')}</span></div>
@@ -1299,7 +1301,7 @@
 
             const modalMapsBtn = renderMapsButton(record.domicilio, false);
 
-            /* Bloque de Declaración Jurada (fdj.jpg a ancho completo) y Firmas (exclusivo para Hoja 2) */
+            /* Bloque de Declaración Jurada (fdj.jpg a ancho completo) y Firmas */
             const signatureBlockHtml = `
                 <div class="hidden print-only pt-2 border-t border-slate-400 mt-3">
                     <div class="w-full">
@@ -1321,8 +1323,8 @@
                 </div>
             `;
 
-            /* Segunda hoja SIN encabezado superior, con Familiares Autorizados + Declaración y Firmas */
-            const familiaresPrintPageHtml = familiaresList.length > 0 ? `
+            /* Segunda hoja solo si existen familiares autorizados */
+            const familiaresPrintPageHtml = hasFamiliares ? `
                 <div class="print-page-familiares print-only pt-0">
                     <div class="space-y-3 bg-white p-3 rounded-xl border border-slate-300 shadow-2xs">
                         <h3 class="font-bold text-brand-900 border-b-2 border-brand-800 pb-1 uppercase tracking-wider text-xs flex items-center gap-2 print-section-title">
@@ -1354,7 +1356,7 @@
             const obsDisplayVal = obsText !== '' ? escapeHtml(obsText) : 'Sin observaciones registradas';
 
             modalBody.innerHTML = `
-                <!-- RESUMEN DECLARACIÓN JURADA (HOJA 1 - SIN IMAGEN NI FIRMAS AL PIE) -->
+                <!-- RESUMEN DECLARACIÓN JURADA (HOJA 1) -->
                 <div class="print-page-1 space-y-3">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 gap-2 no-print">
                         <div>
@@ -1426,9 +1428,12 @@
                             ${familiaresCardsHtml}
                         </div>
                     </div>
+
+                    <!-- Si NO tiene familiares autorizados, la Declaración Jurada y Firmas van en la Hoja 1 -->
+                    ${!hasFamiliares ? signatureBlockHtml : ''}
                 </div>
 
-                ${familiaresList.length > 0 ? '<div class="print-after-page1-break print-only"></div>' : ''}
+                ${hasFamiliares ? '<div class="print-after-page1-break print-only"></div>' : ''}
 
                 ${familiaresPrintPageHtml}
 
