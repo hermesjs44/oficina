@@ -854,6 +854,32 @@
             window.updateStats();
         };
 
+        function getGoogleMapsUrl(address) {
+            if (!address || !address.trim()) return '';
+            const cleanAddr = address.trim();
+            const query = /san francisco|córdoba|cordoba/i.test(cleanAddr)
+                ? cleanAddr
+                : `${cleanAddr}, San Francisco, Córdoba, Argentina`;
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        }
+
+        function renderMapsButton(address, compact = true) {
+            const url = getGoogleMapsUrl(address);
+            if (!url) return '';
+            if (compact) {
+                return `
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" title="Ver ubicación en Google Maps" class="inline-flex items-center justify-center w-5 h-5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition shrink-0 no-print">
+                        <i class="fa-solid fa-location-dot text-[10px]"></i>
+                    </a>
+                `;
+            }
+            return `
+                <a href="${url}" target="_blank" rel="noopener noreferrer" title="Abrir posición en Google Maps" class="inline-flex items-center gap-1 text-sky-700 hover:text-sky-800 font-semibold border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-md text-[10px] transition shrink-0 no-print">
+                    <i class="fa-solid fa-location-dot text-xs"></i> Maps
+                </a>
+            `;
+        }
+
         function addVehicleField(vData = null) {
             const container = document.getElementById('vehiculos-container');
             const vehicleCount = container.querySelectorAll('.vehiculo-item').length;
@@ -1024,6 +1050,8 @@
                     </a>
                 ` : '';
 
+                const mapsBtn = renderMapsButton(record.domicilio, true);
+
                 tr.innerHTML = `
                     <td class="py-3.5 px-4 font-mono font-medium text-slate-800 text-xs">${escapeHtml(record.expediente)}</td>
                     <td class="py-3.5 px-4">
@@ -1031,8 +1059,11 @@
                         <div class="text-xs text-slate-500">DNI: ${escapeHtml(record.dni)}</div>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-slate-600">
-                        <div>${escapeHtml(record.domicilio)}</div>
-                        <div class="text-slate-500 flex items-center">
+                        <div class="flex items-center gap-1.5">
+                            <span>${escapeHtml(record.domicilio)}</span>
+                            ${mapsBtn}
+                        </div>
+                        <div class="text-slate-500 flex items-center mt-0.5">
                             <i class="fa-solid fa-phone text-[10px] mr-1"></i>${escapeHtml(record.telefono)}
                             ${whatsappBtn}
                         </div>
@@ -1266,6 +1297,8 @@
                 </a>
             ` : '';
 
+            const modalMapsBtn = renderMapsButton(record.domicilio, false);
+
             /* Bloque de Declaración Jurada (fdj.jpg a ancho completo) y Firmas (exclusivo para Hoja 2) */
             const signatureBlockHtml = `
                 <div class="hidden print-only pt-2 border-t border-slate-400 mt-3">
@@ -1343,7 +1376,13 @@
                                 <div><span class="text-slate-500 block print-label">DNI / Cédula:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.dni)}</strong></div>
                                 <div><span class="text-slate-500 block print-label">Teléfono:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.telefono)}</strong> ${modalWhatsappBtn}</div>
                             </div>
-                            <div><span class="text-slate-500 block print-label">Domicilio del Garaje:</span> <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.domicilio)}</strong></div>
+                            <div>
+                                <span class="text-slate-500 block print-label">Domicilio del Garaje:</span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <strong contenteditable="true" class="text-slate-900 print-value">${escapeHtml(record.domicilio)}</strong>
+                                    ${modalMapsBtn}
+                                </div>
+                            </div>
                             <div><span class="text-slate-500 block print-label">Calidad Habitante:</span> <span contenteditable="true" class="font-bold px-2 py-0.5 rounded print-value ${record.calidadHabitante === 'Propietario' ? 'bg-indigo-50 text-indigo-700' : 'bg-sky-50 text-sky-700'}">${escapeHtml(record.calidadHabitante)}</span></div>
                             
                             <div class="border-t border-slate-200 pt-1 mt-1">
