@@ -67,50 +67,94 @@
                 border-color: #000000 !important;
             }
 
-            /* Ajustes específicos para que la planilla de turnos impresa ocupe toda la hoja A4 con títulos en negro/blanco y nombres más grandes */
+            /* Ajustes específicos para que la planilla de turnos impresa SIEMPRE entre en UNA SOLA hoja A4 con la máxima letra posible */
             body.print-turnos-mode #printableAreaTurnos {
+                --turno-title-fs: 24px;
+                --turno-sab-fs: 19px;
+                --turno-th-fs: 17px;
+                --turno-horario-fs: 15px;
+                --turno-td-fs: 19px;
+                --turno-pad-y: 4px;
+                --turno-pad-x: 8px;
+                --turno-gap-y: 8px;
+                --turno-gap-x: 14px;
+
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: space-between !important;
-                height: 284mm !important;
-                padding: 2mm 3mm !important;
+                height: 285mm !important;
+                max-height: 285mm !important;
+                width: 100% !important;
+                padding: 1.5mm 2.5mm !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            body.print-turnos-mode #printableAreaTurnos > div:first-child {
+                margin-bottom: var(--turno-gap-y) !important;
+                flex-shrink: 0 !important;
             }
             body.print-turnos-mode #lblTurnoTituloPeriodo {
                 background-color: #000000 !important;
                 color: #ffffff !important;
-                font-size: 23px !important;
+                font-size: var(--turno-title-fs) !important;
                 font-weight: 900 !important;
-                letter-spacing: 0.04em !important;
-                margin-bottom: 6px !important;
-                padding: 5px 10px !important;
+                letter-spacing: 0.03em !important;
+                margin: 0 !important;
+                padding: calc(var(--turno-pad-y) + 1px) 10px !important;
+                line-height: 1.12 !important;
                 border: 2px solid #000000 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
+            body.print-turnos-mode #colTurnosManana,
+            body.print-turnos-mode #colTurnosTarde {
+                gap: var(--turno-gap-y) !important;
+            }
+            body.print-turnos-mode #printableAreaTurnos .grid {
+                column-gap: var(--turno-gap-x) !important;
+                row-gap: var(--turno-gap-y) !important;
+            }
+            body.print-turnos-mode #gridTurnosSabados {
+                margin-top: var(--turno-gap-y) !important;
+            }
             body.print-turnos-mode table.tabla-turnos {
                 width: 100% !important;
-                table-layout: auto !important;
+                table-layout: fixed !important;
                 border-collapse: collapse !important;
             }
-            body.print-turnos-mode table.tabla-turnos th {
-                font-size: 16.5px !important;
+            body.print-turnos-mode table.tabla-turnos thead tr:first-child th {
+                font-size: var(--turno-th-fs) !important;
                 font-weight: 900 !important;
-                padding: 5px 8px !important;
-                line-height: 1.2 !important;
+                padding: var(--turno-pad-y) var(--turno-pad-x) !important;
+                line-height: 1.12 !important;
                 border: 2px solid #000000 !important;
             }
-            body.print-turnos-mode table.tabla-turnos td {
-                font-size: 18px !important;
+            body.print-turnos-mode table.tabla-turnos thead tr:nth-child(2) th {
+                font-size: var(--turno-horario-fs) !important;
                 font-weight: 900 !important;
-                padding: 4.5px 9px !important;
-                height: auto !important;
-                line-height: 1.22 !important;
+                padding: calc(var(--turno-pad-y) * 0.8) var(--turno-pad-x) !important;
+                line-height: 1.1 !important;
                 border: 1.75px solid #000000 !important;
+            }
+            body.print-turnos-mode table.tabla-turnos td {
+                font-size: var(--turno-td-fs) !important;
+                font-weight: 900 !important;
+                padding: var(--turno-pad-y) var(--turno-pad-x) !important;
+                height: auto !important;
+                line-height: 1.14 !important;
+                border: 1.75px solid #000000 !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+            body.print-turnos-mode table.tabla-turnos td span {
+                font-size: var(--turno-td-fs) !important;
+                line-height: 1.14 !important;
             }
             body.print-turnos-mode .turno-header-gris {
                 background-color: #000000 !important;
                 color: #ffffff !important;
-                font-size: 17px !important;
                 font-weight: 900 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -120,13 +164,15 @@
                 color: #ffffff !important;
             }
             body.print-turnos-mode .sabado-titulo-print {
-                font-size: 18.5px !important;
+                font-size: var(--turno-sab-fs) !important;
                 font-weight: 900 !important;
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border: 2px solid #000000 !important;
                 border-bottom: none !important;
-                padding: 4px 8px !important;
+                padding: calc(var(--turno-pad-y) * 0.9) 8px !important;
+                margin-bottom: 0 !important;
+                line-height: 1.12 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -2374,12 +2420,153 @@
             }
         }
 
+        function ajustarEscalaMaximaImpresionTurnos() {
+            const area = document.getElementById('printableAreaTurnos');
+            if (!area) return;
+
+            // Medir altura real equivalente a 284mm en píxeles del navegador
+            const sonda = document.createElement('div');
+            sonda.style.cssText = 'position:fixed;left:-9999px;top:0;height:284mm;width:200mm;visibility:hidden;pointer-events:none;';
+            document.body.appendChild(sonda);
+            const alturaMaximaPx = sonda.getBoundingClientRect().height;
+            const anchoA4Px = sonda.getBoundingClientRect().width;
+            document.body.removeChild(sonda);
+
+            // Simular temporalmente dimensiones y visibilidad de impresión en pantalla para medir con precisión real
+            const prevStyles = {
+                width: area.style.width,
+                maxWidth: area.style.maxWidth,
+                height: area.style.height,
+                minHeight: area.style.minHeight,
+                maxHeight: area.style.maxHeight,
+                padding: area.style.padding
+            };
+
+            const ocultosPrint = Array.from(area.querySelectorAll('.no-print'));
+            ocultosPrint.forEach(el => {
+                el.dataset.prevDisplay = el.style.display;
+                el.style.display = 'none';
+            });
+
+            area.style.width = anchoA4Px + 'px';
+            area.style.maxWidth = anchoA4Px + 'px';
+            area.style.height = 'auto';
+            area.style.minHeight = '0';
+            area.style.maxHeight = 'none';
+            area.style.padding = '1.5mm 2.5mm';
+
+            const aplicarTamano = (tdFs) => {
+                const factor = tdFs / 19;
+                const titleFs = Math.max(13, Math.round(24 * factor * 10) / 10);
+                const sabFs = Math.max(11, Math.round(19 * factor * 10) / 10);
+                const thFs = Math.max(10.5, Math.round(17 * factor * 10) / 10);
+                const horFs = Math.max(9.5, Math.round(15 * factor * 10) / 10);
+                const padY = Math.max(1.5, Math.round(4 * factor * 10) / 10);
+                const padX = Math.max(4, Math.round(8 * factor * 10) / 10);
+                const gapY = Math.max(4, Math.round(8 * factor * 10) / 10);
+                const gapX = Math.max(8, Math.round(14 * factor * 10) / 10);
+
+                area.style.setProperty('--turno-td-fs', tdFs + 'px');
+                area.style.setProperty('--turno-title-fs', titleFs + 'px');
+                area.style.setProperty('--turno-sab-fs', sabFs + 'px');
+                area.style.setProperty('--turno-th-fs', thFs + 'px');
+                area.style.setProperty('--turno-horario-fs', horFs + 'px');
+                area.style.setProperty('--turno-pad-y', padY + 'px');
+                area.style.setProperty('--turno-pad-x', padX + 'px');
+                area.style.setProperty('--turno-gap-y', gapY + 'px');
+                area.style.setProperty('--turno-gap-x', gapX + 'px');
+
+                // Aplicar también inline para que la medición en pantalla sea idéntica al @media print
+                const tituloEl = document.getElementById('lblTurnoTituloPeriodo');
+                if (tituloEl) {
+                    tituloEl.style.fontSize = titleFs + 'px';
+                    tituloEl.style.padding = (padY + 1) + 'px 10px';
+                    tituloEl.style.lineHeight = '1.12';
+                }
+                area.querySelectorAll('.sabado-titulo-print').forEach(el => {
+                    el.style.fontSize = sabFs + 'px';
+                    el.style.padding = (padY * 0.9) + 'px 8px';
+                    el.style.lineHeight = '1.12';
+                });
+                area.querySelectorAll('table.tabla-turnos thead tr:first-child th').forEach(th => {
+                    th.style.fontSize = thFs + 'px';
+                    th.style.padding = `${padY}px ${padX}px`;
+                    th.style.lineHeight = '1.12';
+                });
+                area.querySelectorAll('table.tabla-turnos thead tr:nth-child(2) th').forEach(th => {
+                    th.style.fontSize = horFs + 'px';
+                    th.style.padding = `${padY * 0.8}px ${padX}px`;
+                    th.style.lineHeight = '1.1';
+                });
+                area.querySelectorAll('table.tabla-turnos td').forEach(td => {
+                    td.style.fontSize = tdFs + 'px';
+                    td.style.padding = `${padY}px ${padX}px`;
+                    td.style.lineHeight = '1.14';
+                });
+                area.querySelectorAll('table.tabla-turnos td span').forEach(sp => {
+                    sp.style.fontSize = tdFs + 'px';
+                    sp.style.lineHeight = '1.14';
+                });
+            };
+
+            // Búsqueda binaria del mayor tamaño de fuente (entre 9px y 26px) que entra en alturaMaximaPx
+            let minFs = 9;
+            let maxFs = 26;
+            let mejorFs = 9;
+
+            for (let iter = 0; iter < 16; iter++) {
+                const mid = (minFs + maxFs) / 2;
+                aplicarTamano(mid);
+                const alturaActual = area.scrollHeight;
+                if (alturaActual <= alturaMaximaPx - 4) {
+                    mejorFs = mid;
+                    minFs = mid;
+                } else {
+                    maxFs = mid;
+                }
+            }
+
+            const fsFinal = Math.floor(mejorFs * 10) / 10;
+            aplicarTamano(fsFinal);
+
+            // Limpiar estilos inline de medición dejando solo las variables CSS para @media print y restaurar vista pantalla
+            const tituloEl = document.getElementById('lblTurnoTituloPeriodo');
+            if (tituloEl) {
+                tituloEl.style.fontSize = '';
+                tituloEl.style.padding = '';
+                tituloEl.style.lineHeight = '';
+            }
+            area.querySelectorAll('.sabado-titulo-print').forEach(el => {
+                el.style.fontSize = '';
+                el.style.padding = '';
+                el.style.lineHeight = '';
+            });
+            area.querySelectorAll('table.tabla-turnos thead th, table.tabla-turnos td, table.tabla-turnos td span').forEach(el => {
+                el.style.fontSize = '';
+                el.style.padding = '';
+                el.style.lineHeight = '';
+            });
+
+            ocultosPrint.forEach(el => {
+                el.style.display = el.dataset.prevDisplay || '';
+            });
+
+            area.style.width = prevStyles.width;
+            area.style.maxWidth = prevStyles.maxWidth;
+            area.style.height = prevStyles.height;
+            area.style.minHeight = prevStyles.minHeight;
+            area.style.maxHeight = prevStyles.maxHeight;
+            area.style.padding = prevStyles.padding;
+        }
+
         function imprimirTurnos() {
             const estabaEnDisenador = modoDisenadorActivo;
             if (estabaEnDisenador) {
                 modoDisenadorActivo = false;
                 renderizarPlanillaTurnos();
             }
+
+            ajustarEscalaMaximaImpresionTurnos();
 
             document.body.classList.remove('print-stickers-mode');
             document.body.classList.add('print-turnos-mode');
