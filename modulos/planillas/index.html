@@ -41,7 +41,12 @@
                 border: none !important;
                 box-shadow: none !important;
                 padding: 3mm 4mm !important;
-                min-height: 280mm !important;
+                height: 285mm !important;
+                min-height: 285mm !important;
+                max-height: 285mm !important;
+                display: flex !important;
+                flex-direction: column !important;
+                box-sizing: border-box !important;
             }
             
             @page print-portrait {
@@ -51,6 +56,29 @@
             .section-stickers-print,
             .section-turnos-print {
                 page: print-portrait;
+            }
+
+            /* Distribución de tabla Stickers en todo el alto de la hoja A4 */
+            body.print-stickers-mode #printableAreaStickers > div {
+                flex: 1 1 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                height: 100% !important;
+            }
+            body.print-stickers-mode table.tabla-stickers {
+                flex: 1 1 auto !important;
+                height: 100% !important;
+                width: 100% !important;
+            }
+            body.print-stickers-mode table.tabla-stickers tbody {
+                height: 100% !important;
+            }
+            body.print-stickers-mode table.tabla-stickers tbody tr {
+                height: auto !important;
+            }
+            body.print-stickers-mode table.tabla-stickers tbody td {
+                padding: 2px 4px !important;
+                font-size: 13px !important;
             }
 
             /* Títulos en fondo negro con letras blancas al imprimir Stickers */
@@ -151,6 +179,26 @@
             body.print-turnos-mode table.tabla-turnos td span {
                 font-size: var(--turno-td-fs) !important;
                 line-height: 1.14 !important;
+            }
+            body.print-turnos-mode table.tabla-turnos td .reemplazado-fondo-claro {
+                background-color: #f1f5f9 !important;
+                color: #475569 !important;
+                text-decoration: line-through !important;
+                font-weight: 600 !important;
+                padding: 0 4px !important;
+                border-radius: 2px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.print-turnos-mode table.tabla-turnos td .activo-reemplazo-destacado {
+                background-color: #e2e8f0 !important;
+                color: #000000 !important;
+                font-weight: 900 !important;
+                padding: 0 5px !important;
+                border: 1.5px solid #000000 !important;
+                border-radius: 2px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             body.print-turnos-mode .turno-header-gris {
                 background-color: #000000 !important;
@@ -301,6 +349,26 @@
             appearance: auto !important;
             -webkit-appearance: menulist !important;
             -moz-appearance: menulist !important;
+        }
+
+        /* Resaltado de reemplazos en Turnos y Horarios */
+        .reemplazado-fondo-claro {
+            background-color: #f1f5f9;
+            color: #64748b;
+            text-decoration: line-through;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+        .activo-reemplazo-destacado {
+            background-color: #fef3c7;
+            color: #0f172a;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1.5px solid #d97706;
+            box-shadow: 0 1px 2px rgba(217, 119, 6, 0.25);
         }
     </style>
 </head>
@@ -643,10 +711,10 @@
             </div>
 
             <!-- HOJA A4 VERTICAL PARAMS (IMPRIMIBLE) -->
-            <div id="printableAreaStickers" class="bg-white p-4 rounded-xl border border-slate-300 shadow-sm max-w-[210mm] mx-auto min-h-[280mm] flex flex-col justify-between text-black font-sans">
-                <div>
+            <div id="printableAreaStickers" class="bg-white p-4 rounded-xl border border-slate-300 shadow-sm max-w-[210mm] mx-auto min-h-[285mm] flex flex-col text-black font-sans">
+                <div class="flex-1 flex flex-col">
                     <!-- Encabezado ultra-compacto de 2 filas ajustado -->
-                    <div class="border border-black mb-2 text-xs font-bold text-black uppercase">
+                    <div class="border border-black mb-2 text-xs font-bold text-black uppercase shrink-0">
                         <div class="flex border-b border-black bg-slate-100">
                             <div class="w-1/2 p-1 border-r border-black flex items-center">
                                 <span class="text-xs font-black tracking-wider">PLANILLA DE STICKERS</span>
@@ -668,8 +736,8 @@
                         </div>
                     </div>
 
-                    <!-- Tabla del Mes con altura dinámica calculada en JS -->
-                    <table class="w-full text-center border-collapse border border-black text-xs font-bold tabla-stickers">
+                    <!-- Tabla del Mes distribuida en todo el largo de la hoja A4 -->
+                    <table class="w-full flex-1 h-full text-center border-collapse border border-black text-xs font-bold tabla-stickers">
                         <thead>
                             <tr class="bg-slate-200 text-black uppercase text-[11px]">
                                 <th class="border border-black p-1.5 w-28">FECHA</th>
@@ -734,7 +802,7 @@
                 <div class="bg-sky-50 border border-sky-200 text-sky-900 px-3 py-2 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <i class="fa-solid fa-people-arrows text-sky-600 mr-1"></i>
-                        <strong>Cambios con otro turno:</strong> La lista desplegable de cada renglón solo ofrece inspectores que <strong>no están en ese mismo turno</strong> (de la misma franja Mañana, Tarde o Sábado) para colocarlos en el mismo renglón y cruzarlos en el otro turno. En los <strong>Sábados</strong>, el grupo que cubre el último sábado del mes cede el primer sábado del mes siguiente al otro grupo.
+                        <strong>Reemplazos y cambios con otro turno:</strong> Al asignar un reemplazo en el renglón, el nombre del inspector <strong>reemplazado</strong> queda con <span class="reemplazado-fondo-claro">fondo claro</span> y se <span class="activo-reemplazo-destacado">destaca</span> quien va a estar en el turno. Solo se ofrecen inspectores que <strong>no están en ese mismo turno</strong> (de la misma franja Mañana, Tarde o Sábado).
                     </div>
                 </div>
 
@@ -1592,8 +1660,10 @@
                 }
             }
 
-            let alturaFilaPx = Math.floor(780 / diasHabilesCount);
-            if (alturaFilaPx < 25) alturaFilaPx = 25;
+            // Cálculo alto para distribuir las filas en todo el largo útil de la hoja A4 (~960px)
+            let alturaFilaPx = Math.floor(960 / diasHabilesCount);
+            if (alturaFilaPx < 32) alturaFilaPx = 32;
+            const alturaPorcentaje = (100 / diasHabilesCount).toFixed(2);
 
             fechasHabiles.forEach(f => {
                 const dd = String(f.getDate()).padStart(2, '0');
@@ -1602,12 +1672,12 @@
                 const fechaFormat = `${dd}/${mm}/${yyyy}`;
 
                 tbody.innerHTML += `
-                    <tr style="height: ${alturaFilaPx}px;">
-                        <td class="border border-black font-black text-xs text-black">${fechaFormat}</td>
-                        <td class="border border-black"></td>
-                        <td class="border border-black"></td>
-                        <td class="border border-black"></td>
-                        <td class="border border-black"></td>
+                    <tr style="height: ${alturaFilaPx}px; min-height: ${alturaFilaPx}px; height: ${alturaPorcentaje}%;">
+                        <td class="border border-black font-black text-xs text-black" style="height: ${alturaFilaPx}px;">${fechaFormat}</td>
+                        <td class="border border-black" style="height: ${alturaFilaPx}px;"></td>
+                        <td class="border border-black" style="height: ${alturaFilaPx}px;"></td>
+                        <td class="border border-black" style="height: ${alturaFilaPx}px;"></td>
+                        <td class="border border-black" style="height: ${alturaFilaPx}px;"></td>
                     </tr>
                 `;
             });
@@ -1642,11 +1712,17 @@
             if (!Array.isArray(lista)) return [];
             return lista.map(item => {
                 if (typeof item === 'string') {
-                    return { principal: item.trim().toUpperCase(), acompanante: "" };
+                    return { principal: item.trim().toUpperCase(), acompanante: "", reemplazado: "" };
                 }
+                const principal = (item.principal || item.nombre || "").trim().toUpperCase();
+                const acompanante = (item.acompanante || item.reemplazo || "").trim().toUpperCase();
+                const reemplazado = acompanante
+                    ? ((item.reemplazado || principal).trim().toUpperCase())
+                    : "";
                 return {
-                    principal: (item.principal || item.nombre || "").trim().toUpperCase(),
-                    acompanante: (item.acompanante || "").trim().toUpperCase()
+                    principal,
+                    acompanante,
+                    reemplazado
                 };
             });
         }
@@ -1948,6 +2024,7 @@
                         b.inspectores.forEach(it => {
                             if (it.principal) setNombres.add(it.principal.trim().toUpperCase());
                             if (it.acompanante) setNombres.add(it.acompanante.trim().toUpperCase());
+                            if (it.reemplazado) setNombres.add(it.reemplazado.trim().toUpperCase());
                         });
                     }
                 });
@@ -2090,6 +2167,51 @@
             cambiarMesTurnos();
         }
 
+        function aplicarReemplazoEnEntry(entry, nombreEntrante) {
+            const limpio = (nombreEntrante || "").trim().toUpperCase();
+            if (!limpio) {
+                entry.acompanante = "";
+                entry.reemplazado = "";
+                return;
+            }
+            const baseReemplazado = (entry.reemplazado || entry.principal || "").trim().toUpperCase();
+            entry.reemplazado = baseReemplazado;
+            entry.acompanante = limpio;
+        }
+
+        function renderizarContenidoNombreRenglon(entry, claveBloque, idx, editableEstructura) {
+            const principal = (entry.principal || "").trim().toUpperCase();
+            const reemplazo = (entry.acompanante || "").trim().toUpperCase();
+            const reemplazado = (entry.reemplazado || principal).trim().toUpperCase();
+            const hayReemplazo = Boolean(reemplazo);
+
+            if (editableEstructura) {
+                if (hayReemplazo) {
+                    return `
+                        <span class="reemplazado-fondo-claro">${reemplazado}</span>
+                        <span class="text-slate-500 font-black">→</span>
+                        <input type="text" value="${reemplazo}" onchange="editarReemplazoManual('${claveBloque}', ${idx}, this.value)" class="activo-reemplazo-destacado uppercase focus:outline-none min-w-[140px]">
+                    `;
+                }
+                return `
+                    <input type="text" value="${principal}" onchange="editarInspectorBloqueTurno('${claveBloque}', ${idx}, this.value)" class="font-extrabold text-[15px] uppercase bg-transparent border-b border-dashed border-slate-300 focus:outline-none focus:bg-amber-50 min-w-[130px]">
+                `;
+            }
+
+            if (hayReemplazo) {
+                return `
+                    <span class="reemplazado-fondo-claro">${reemplazado}</span>
+                    <span class="text-slate-600 font-black mx-0.5">→</span>
+                    <span class="activo-reemplazo-destacado uppercase">${reemplazo}</span>
+                    <button onclick="quitarAcompananteRenglon('${claveBloque}', ${idx})" title="Quitar reemplazo y restaurar titular" class="no-print text-rose-500 hover:text-rose-700 text-xs px-1">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                `;
+            }
+
+            return `<span class="font-extrabold text-[15px] uppercase text-black">${principal}</span>`;
+        }
+
         function generarHtmlBloqueTurno(claveBloque, esSabado = false) {
             const bloque = datosTurnosActual.bloques[claveBloque];
             const editableEstructura = modoDisenadorActivo;
@@ -2131,31 +2253,21 @@
             `;
 
             bloque.inspectores.forEach((entry, idx) => {
-                const principal = entry.principal || "";
-                const acompanante = entry.acompanante || "";
+                const acompanante = (entry.acompanante || "").trim().toUpperCase();
+                const filaConReemplazo = Boolean(acompanante);
 
-                let opcionesRenglon = `<option value="">-- Otro turno... --</option>`;
+                let opcionesRenglon = `<option value="">-- Reemplazo otro turno... --</option>`;
                 candidatosOtroTurno.forEach(nombreInsp => {
                     const selAttr = (nombreInsp === acompanante) ? 'selected' : '';
                     opcionesRenglon += `<option value="${nombreInsp}" ${selAttr}>${nombreInsp}</option>`;
                 });
 
                 html += `
-                    <tr class="bg-white group">
+                    <tr class="${filaConReemplazo ? 'bg-amber-50/40' : 'bg-white'} group">
                         <td class="py-1.5 px-2.5 font-extrabold text-[15px] uppercase text-left relative">
                             <div class="flex justify-between items-center gap-2">
-                                <div class="flex items-center gap-2 flex-wrap flex-1">
-                                    ${editableEstructura 
-                                        ? `<input type="text" value="${principal}" onchange="editarInspectorBloqueTurno('${claveBloque}', ${idx}, this.value)" class="font-extrabold text-[15px] uppercase bg-transparent border-b border-dashed border-slate-300 focus:outline-none focus:bg-amber-50 min-w-[130px]">`
-                                        : `<span>${principal}</span>`}
-
-                                    ${acompanante ? `
-                                        <span class="text-black font-black">|</span>
-                                        <span class="font-extrabold text-[15px] uppercase text-black">${acompanante}</span>
-                                        <button onclick="quitarAcompananteRenglon('${claveBloque}', ${idx})" title="Quitar acompañante del renglón" class="no-print text-rose-500 hover:text-rose-700 text-xs px-1">
-                                            <i class="fa-solid fa-user-minus"></i>
-                                        </button>
-                                    ` : ''}
+                                <div class="flex items-center gap-1.5 flex-wrap flex-1">
+                                    ${renderizarContenidoNombreRenglon(entry, claveBloque, idx, editableEstructura)}
                                 </div>
 
                                 <div class="flex items-center gap-1 no-print shrink-0">
@@ -2242,7 +2354,8 @@
                 return;
             }
 
-            entry.acompanante = limpio;
+            const inspectorReemplazado = (entry.reemplazado || entry.principal || "").trim().toUpperCase();
+            aplicarReemplazoEnEntry(entry, limpio);
 
             if (limpio) {
                 const franja = obtenerFranjaDeClave(claveBloque);
@@ -2251,7 +2364,7 @@
                     if (k !== claveBloque) {
                         datosTurnosActual.bloques[k].inspectores.forEach((other) => {
                             if (other.principal === limpio && !other.acompanante) {
-                                other.acompanante = entry.principal;
+                                aplicarReemplazoEnEntry(other, inspectorReemplazado);
                             }
                         });
                     }
@@ -2262,7 +2375,9 @@
         }
 
         function quitarAcompananteRenglon(claveBloque, index) {
-            datosTurnosActual.bloques[claveBloque].inspectores[index].acompanante = "";
+            const entry = datosTurnosActual.bloques[claveBloque].inspectores[index];
+            entry.acompanante = "";
+            entry.reemplazado = "";
             renderizarPlanillaTurnos();
         }
 
@@ -2272,6 +2387,7 @@
             const franja = obtenerFranjaDeClave(claveOrigen);
             const clavesMismaFranja = GRUPOS_CLAVES_TURNO[franja] || [];
             const enMismoTurno = obtenerInspectoresEnTurno(claveOrigen);
+            const origenReemplazado = (origenEntry.reemplazado || origenEntry.principal || "").trim().toUpperCase();
 
             if (origenEntry.acompanante) {
                 const compNombre = origenEntry.acompanante;
@@ -2281,7 +2397,7 @@
                             (it) => it.principal === compNombre
                         );
                         if (targetIdx !== -1) {
-                            bloques[k].inspectores[targetIdx].acompanante = origenEntry.principal;
+                            aplicarReemplazoEnEntry(bloques[k].inspectores[targetIdx], origenReemplazado);
                             renderizarPlanillaTurnos();
                             return;
                         }
@@ -2306,7 +2422,7 @@
             }
 
             const elegido = prompt(
-                `Intercambio para "${origenEntry.principal}" (${bloques[claveOrigen].titulo}).\n` +
+                `Reemplazo / intercambio para "${origenReemplazado}" (${bloques[claveOrigen].titulo}).\n` +
                 `Solo se permiten inspectores de OTRO turno:\n\n${candidatosOtroTurno.join('\n')}`
             );
             if (!elegido || !elegido.trim()) return;
@@ -2319,8 +2435,10 @@
                         (it) => it.principal.includes(limpio) && !enMismoTurno.has(it.principal)
                     );
                     if (targetIdx !== -1) {
-                        origenEntry.acompanante = bloques[k].inspectores[targetIdx].principal;
-                        bloques[k].inspectores[targetIdx].acompanante = origenEntry.principal;
+                        const destinoEntry = bloques[k].inspectores[targetIdx];
+                        const destinoReemplazado = (destinoEntry.reemplazado || destinoEntry.principal || "").trim().toUpperCase();
+                        aplicarReemplazoEnEntry(origenEntry, destinoEntry.principal);
+                        aplicarReemplazoEnEntry(destinoEntry, origenReemplazado || destinoReemplazado);
                         renderizarPlanillaTurnos();
                         return;
                     }
@@ -2347,6 +2465,20 @@
             }
         }
 
+        function editarReemplazoManual(claveBloque, index, nuevoReemplazo) {
+            if (!modoDisenadorActivo) return;
+            const entry = planillaBaseTurnos.bloques[claveBloque].inspectores[index];
+            const limpio = (nuevoReemplazo || "").trim().toUpperCase();
+            if (!limpio) {
+                entry.acompanante = "";
+                entry.reemplazado = "";
+            } else {
+                entry.reemplazado = entry.reemplazado || entry.principal;
+                entry.acompanante = limpio;
+            }
+            cambiarMesTurnos();
+        }
+
         function eliminarInspectorBloqueTurno(claveBloque, index) {
             if (!modoDisenadorActivo) return;
             planillaBaseTurnos.bloques[claveBloque].inspectores.splice(index, 1);
@@ -2366,7 +2498,7 @@
             if (!modoDisenadorActivo) return;
             const nombre = selectEl.value;
             if (!nombre) return;
-            planillaBaseTurnos.bloques[claveBloque].inspectores.push({ principal: nombre, acompanante: "" });
+            planillaBaseTurnos.bloques[claveBloque].inspectores.push({ principal: nombre, acompanante: "", reemplazado: "" });
             cambiarMesTurnos();
         }
 
@@ -2374,7 +2506,7 @@
             if (!modoDisenadorActivo) return;
             const nombre = prompt("Ingrese APELLIDO Y NOMBRE del inspector:");
             if (nombre && nombre.trim()) {
-                planillaBaseTurnos.bloques[claveBloque].inspectores.push({ principal: nombre.trim().toUpperCase(), acompanante: "" });
+                planillaBaseTurnos.bloques[claveBloque].inspectores.push({ principal: nombre.trim().toUpperCase(), acompanante: "", reemplazado: "" });
                 cambiarMesTurnos();
             }
         }
