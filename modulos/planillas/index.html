@@ -168,7 +168,7 @@
             }
             body.print-turnos-mode table.tabla-turnos td {
                 font-size: var(--turno-td-fs) !important;
-                font-weight: 900 !important;
+                font-weight: 500 !important;
                 padding: var(--turno-pad-y) var(--turno-pad-x) !important;
                 height: auto !important;
                 line-height: 1.14 !important;
@@ -178,13 +178,14 @@
             }
             body.print-turnos-mode table.tabla-turnos td span {
                 font-size: var(--turno-td-fs) !important;
+                font-weight: 500 !important;
                 line-height: 1.14 !important;
             }
             body.print-turnos-mode table.tabla-turnos td .reemplazado-fondo-claro {
                 background-color: #f1f5f9 !important;
                 color: #475569 !important;
                 text-decoration: line-through !important;
-                font-weight: 600 !important;
+                font-weight: 400 !important;
                 padding: 0 4px !important;
                 border-radius: 2px !important;
                 -webkit-print-color-adjust: exact !important;
@@ -193,7 +194,7 @@
             body.print-turnos-mode table.tabla-turnos td .activo-reemplazo-destacado {
                 background-color: #e2e8f0 !important;
                 color: #000000 !important;
-                font-weight: 900 !important;
+                font-weight: 700 !important;
                 padding: 0 5px !important;
                 border: 1.5px solid #000000 !important;
                 border-radius: 2px !important;
@@ -356,7 +357,7 @@
             background-color: #f1f5f9;
             color: #64748b;
             text-decoration: line-through;
-            font-weight: 600;
+            font-weight: 400;
             padding: 1px 6px;
             border-radius: 4px;
             border: 1px solid #cbd5e1;
@@ -364,7 +365,7 @@
         .activo-reemplazo-destacado {
             background-color: #fef3c7;
             color: #0f172a;
-            font-weight: 900;
+            font-weight: 700;
             padding: 2px 7px;
             border-radius: 4px;
             border: 1.5px solid #d97706;
@@ -2189,19 +2190,19 @@
                 if (hayReemplazo) {
                     return `
                         <span class="reemplazado-fondo-claro">${reemplazado}</span>
-                        <span class="text-slate-500 font-black">→</span>
+                        <span class="text-slate-500 font-semibold">→</span>
                         <input type="text" value="${reemplazo}" onchange="editarReemplazoManual('${claveBloque}', ${idx}, this.value)" class="activo-reemplazo-destacado uppercase focus:outline-none min-w-[140px]">
                     `;
                 }
                 return `
-                    <input type="text" value="${principal}" onchange="editarInspectorBloqueTurno('${claveBloque}', ${idx}, this.value)" class="font-extrabold text-[15px] uppercase bg-transparent border-b border-dashed border-slate-300 focus:outline-none focus:bg-amber-50 min-w-[130px]">
+                    <input type="text" value="${principal}" onchange="editarInspectorBloqueTurno('${claveBloque}', ${idx}, this.value)" class="font-semibold text-[15px] uppercase bg-transparent border-b border-dashed border-slate-300 focus:outline-none focus:bg-amber-50 min-w-[130px]">
                 `;
             }
 
             if (hayReemplazo) {
                 return `
                     <span class="reemplazado-fondo-claro">${reemplazado}</span>
-                    <span class="text-slate-600 font-black mx-0.5">→</span>
+                    <span class="text-slate-600 font-semibold mx-0.5">→</span>
                     <span class="activo-reemplazo-destacado uppercase">${reemplazo}</span>
                     <button onclick="quitarAcompananteRenglon('${claveBloque}', ${idx})" title="Quitar reemplazo y restaurar titular" class="no-print text-rose-500 hover:text-rose-700 text-xs px-1">
                         <i class="fa-solid fa-rotate-left"></i>
@@ -2209,7 +2210,7 @@
                 `;
             }
 
-            return `<span class="font-extrabold text-[15px] uppercase text-black">${principal}</span>`;
+            return `<span class="font-semibold text-[15px] uppercase text-black">${principal}</span>`;
         }
 
         function generarHtmlBloqueTurno(claveBloque, esSabado = false) {
@@ -2264,7 +2265,7 @@
 
                 html += `
                     <tr class="${filaConReemplazo ? 'bg-amber-50/40' : 'bg-white'} group">
-                        <td class="py-1.5 px-2.5 font-extrabold text-[15px] uppercase text-left relative">
+                        <td class="py-1.5 px-2.5 font-semibold text-[15px] uppercase text-left relative">
                             <div class="flex justify-between items-center gap-2">
                                 <div class="flex items-center gap-1.5 flex-wrap flex-1">
                                     ${renderizarContenidoNombreRenglon(entry, claveBloque, idx, editableEstructura)}
@@ -2632,11 +2633,13 @@
                 });
                 area.querySelectorAll('table.tabla-turnos td').forEach(td => {
                     td.style.fontSize = tdFs + 'px';
+                    td.style.fontWeight = '500';
                     td.style.padding = `${padY}px ${padX}px`;
                     td.style.lineHeight = '1.14';
                 });
                 area.querySelectorAll('table.tabla-turnos td span').forEach(sp => {
                     sp.style.fontSize = tdFs + 'px';
+                    sp.style.fontWeight = sp.classList.contains('activo-reemplazo-destacado') ? '700' : '500';
                     sp.style.lineHeight = '1.14';
                 });
             };
@@ -2675,6 +2678,7 @@
             });
             area.querySelectorAll('table.tabla-turnos thead th, table.tabla-turnos td, table.tabla-turnos td span').forEach(el => {
                 el.style.fontSize = '';
+                el.style.fontWeight = '';
                 el.style.padding = '';
                 el.style.lineHeight = '';
             });
